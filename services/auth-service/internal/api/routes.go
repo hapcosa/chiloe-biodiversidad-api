@@ -58,6 +58,9 @@ func SetupRoutes(router *gin.Engine, authService *services.AuthService, oauthSer
 			// Perfil de usuario
 			protected.GET("/me", authHandler.GetProfile)
 			protected.PUT("/me", authHandler.UpdateProfile)
+			// Borrado de la propia cuenta: lo exige Play Store a toda app que
+			// permita crear una (ADR #31).
+			protected.DELETE("/me", authHandler.DeleteMe)
 
 			// Vista pública de otra persona. Va protegida: la comunidad es
 			// de gente con cuenta, no un directorio abierto.

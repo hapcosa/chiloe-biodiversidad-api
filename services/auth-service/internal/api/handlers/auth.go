@@ -262,6 +262,51 @@ func (h *AuthHandler) GetProfile(c *gin.Context) {
 	c.JSON(http.StatusOK, profile)
 }
 
+// DeleteMe borra la cuenta de quien la pide, con sus datos privados. Lo que
+// ofreció a la comunidad queda, pero desligado de la persona (ADR #31).
+func (h *AuthHandler) DeleteMe(c *gin.Context) {
+	userID, exists := middleware.GetCurrentUserID(c)
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"error":   "Unauthorized",
+			"message": "User not found in context",
+			"code":    401,
+		})
+		return
+	}
+
+	if err := h.authService.EliminarCuenta(c.Request.Context(), userID); err != nil {
+		switch {
+		case errors.Is(err, services.ErrUserNotFound):
+			c.JSON(http.StatusNotFound, gin.H{
+				"error":   "Not Found",
+				"message": "User not found",
+				"code":    404,
+			})
+		case errors.Is(err, services.ErrPurgaFallida):
+			c.JSON(http.StatusServiceUnavailable, gin.H{
+				"error":   "Service Unavailable",
+				"message": "Could not delete user data, the account was kept; retry later",
+				"code":    503,
+			})
+		default:
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error":   "Internal Server Error",
+				"message": "Could not delete account",
+				"code":    500,
+			})
+		}
+		return
+	}
+
+	// El access token sigue firmado, pero VerifyToken busca al usuario en la
+	// base en cada petición y ya no lo encontrará.
+	c.JSON(http.StatusOK, gin.H{
+		"message": "Account deleted",
+		"status":  "success",
+	})
+}
+
 // UpdateProfile actualiza el perfil del usuario actual
 func (h *AuthHandler) UpdateProfile(c *gin.Context) {
 	userID, exists := middleware.GetCurrentUserID(c)

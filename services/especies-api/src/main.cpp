@@ -10,6 +10,7 @@
 #include "../include/controllers/avistamiento_controller.hpp"
 #include "../include/controllers/portada_controller.hpp"
 #include "../include/controllers/categoria_controller.hpp"
+#include "../include/controllers/cuenta_controller.hpp"
 #include "../include/controllers/curaduria_usuarios_controller.hpp"
 #include "../include/controllers/familia_controller.hpp"
 #include "../include/controllers/identificacion_controller.hpp"
@@ -25,6 +26,7 @@
 #include "../include/repository/postgres_area_protegida_repository.hpp"
 #include "../include/repository/postgres_avistamiento_repository.hpp"
 #include "../include/repository/postgres_categoria_repository.hpp"
+#include "../include/repository/postgres_cuenta_repository.hpp"
 #include "../include/repository/postgres_moderador_categoria_repository.hpp"
 #include "../include/repository/postgres_identificacion_repository.hpp"
 #include "../include/repository/postgres_insignia_repository.hpp"
@@ -34,6 +36,7 @@
 #include "../include/services/portada_service.hpp"
 #include "../include/services/auth_usuarios_client.hpp"
 #include "../include/services/categoria_service.hpp"
+#include "../include/services/cuenta_service.hpp"
 #include "../include/services/curaduria_usuarios_service.hpp"
 #include "../include/services/especie_service.hpp"
 #include "../include/services/familia_service.hpp"
@@ -114,6 +117,14 @@ int main(int argc, char** argv) {
   auto familiaService = std::make_shared<FamiliaService>(familiaRepository);
   auto generoService = std::make_shared<GeneroService>(generoRepository);
   auto uploadPresignService = std::make_shared<UploadPresignService>();
+  const auto& storageConfig = uploadPresignService->getConfig();
+  auto cuentaService = std::make_shared<CuentaService>(
+      std::make_shared<PostgresCuentaRepository>(dataBase),
+      [uploadPresignService](const std::string& bucket, const std::string& key) {
+        uploadPresignService->deleteObject(bucket, key);
+      },
+      storageConfig.avistamientosBucket, storageConfig.perfilesBucket,
+      uploadPresignService->publicBaseUrl(storageConfig.perfilesBucket));
   auto moderacionService =
       std::make_shared<ModeracionService>(moderadorCategoriaRepository);
   auto especieService =
@@ -160,6 +171,7 @@ int main(int argc, char** argv) {
   auto portadaController = std::make_shared<PortadaController>(portadaService);
   auto insigniaController =
       std::make_shared<InsigniaController>(insigniaService);
+  auto cuentaController = std::make_shared<CuentaController>(cuentaService);
   auto curaduriaUsuariosController =
       std::make_shared<CuraduriaUsuariosController>(curaduriaUsuariosService);
 
@@ -190,6 +202,7 @@ int main(int argc, char** argv) {
   SchemaController::setupRoutes(*router, schemaController);
   InsigniaController::setupRoutes(*router, insigniaController);
   CuraduriaUsuariosController::setupRoutes(*router, curaduriaUsuariosController);
+  CuentaController::setupRoutes(*router, cuentaController);
 
   // Configure server - MEJORADO para red local
   Pistache::Http::Endpoint server(addr);

@@ -45,6 +45,10 @@
 #     quién ve su ubicación exacta, aislado de Pistache para fijar la regla sin
 #     levantar el servidor. El difuminado de especies amenazadas se prueba aquí
 #     porque el feed lo aplica fila a fila, no en SQL como el mapa.
+#   - cuenta_service.cpp: el borrado de datos al eliminar una cuenta (ADR #31),
+#     con dobles del repositorio y del storage. Sobre todo que una falla del
+#     storage revierta la transacción y que solo se borren avatares nuestros.
+#     Las sentencias SQL no se cubren aquí.
 
 find_package(GTest REQUIRED)
 
@@ -67,6 +71,7 @@ add_executable(unit_tests
         test_portada.cpp
         test_insignia.cpp
         test_curaduria_usuarios.cpp
+        test_cuenta_service.cpp
         ${CMAKE_SOURCE_DIR}/src/models/reino.cpp
         ${CMAKE_SOURCE_DIR}/src/models/especie_estado.cpp
         ${CMAKE_SOURCE_DIR}/src/models/especie.cpp
@@ -89,6 +94,7 @@ add_executable(unit_tests
         ${CMAKE_SOURCE_DIR}/src/services/insignia_service.cpp
         ${CMAKE_SOURCE_DIR}/src/services/auth_usuarios_client.cpp
         ${CMAKE_SOURCE_DIR}/src/services/curaduria_usuarios_service.cpp
+        ${CMAKE_SOURCE_DIR}/src/services/cuenta_service.cpp
 )
 
 target_include_directories(unit_tests PRIVATE ${CMAKE_SOURCE_DIR}/include)

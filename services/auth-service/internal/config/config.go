@@ -12,6 +12,12 @@ type Config struct {
 	Redis       RedisConfig
 	JWT         JWTConfig
 	OAuth       OAuthConfig
+	Services    ServicesConfig
+}
+
+// ServicesConfig: otros servicios a los que este llama por la red interna.
+type ServicesConfig struct {
+	EspeciesAPIURL string
 }
 
 type APIConfig struct {
@@ -81,6 +87,9 @@ func Load() *Config {
 			GitHubClientID:     getEnv("GITHUB_CLIENT_ID", ""),
 			GitHubClientSecret: getEnv("GITHUB_CLIENT_SECRET", ""),
 			RedirectURL:        getEnv("OAUTH_REDIRECT_URL", "http://localhost:8080/api/v1/auth/callback"),
+		},
+		Services: ServicesConfig{
+			EspeciesAPIURL: getEnv("ESPECIES_API_URL", "http://especies-api:9080"),
 		},
 	}
 }
