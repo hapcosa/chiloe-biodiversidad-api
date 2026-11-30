@@ -93,10 +93,11 @@ Cada viñeta "PR" es un PR independiente contra `master`, en el orden propuesto.
   hay `Authorization`), en `nginx.dev.conf`, `nginx.prod.conf` y el overlay K8s.
   Tests: anónimo ve solo lo publicado; un token inválido sigue dando 401; `POST`
   sigue exigiendo token. ADR P1.
-- **PR 1b `fix(identificaciones): respetar la visibilidad del avistamiento`** ✅
-  (ADR #30) — listar y crear identificaciones aplica `puedeVerAvistamiento`, y el
-  listado pasa a lectura anónima.
-- **PR 2 `feat(web-publica): portal público v1`** — el código de DeepSeek con R2,
+- **Pendiente detectado en el PR 1**: `GET /avistamientos/{id}/identificaciones`
+  no comprueba si el encuentro es privado (cualquier sesión ve las
+  identificaciones de un encuentro privado ajeno). Aplicar `puedeVerAvistamiento`
+  y después abrirlo a lectura anónima.
+- **PR 2 `feat(web-publica): portal público v1`** ✅ (ADR #32) — el código de DeepSeek con R2,
   R3, R6 y R8 resueltos, más el build en el `Dockerfile` del gateway (R4).
 - **PR 3 `refactor(panel): rediseño visual`** — el shell nuevo del panel, aparte.
 - Paridad con la APK: listar en una tabla qué pantalla de `mobile/src/screens/`
