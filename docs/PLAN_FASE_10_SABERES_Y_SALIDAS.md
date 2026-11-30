@@ -324,6 +324,19 @@ Hoy hay tres tipos de foto y solo uno tiene licencia resuelta:
 - A futuro, el mismo campo permite exportar encuentros a GBIF o iNaturalist, que
   solo aceptan ciertas licencias abiertas.
 
+**Por qué "todos los derechos reservados" está disponible**: para que fotógrafos
+de naturaleza consagrados se animen a publicar en la app sin regalar su trabajo.
+Lo que más les importa, y que el plan cubre:
+
+- Crédito siempre visible, con enlace opcional a su portafolio desde el perfil
+  público (ADR #21).
+- Su foto no entra al catálogo ni sirve para entrenar IA sin que lo autoricen.
+- Al público se sirve una versión reducida (p. ej. 1600 px de lado mayor); el
+  original queda privado en MinIO.
+- Al quitar el EXIF sensible (GPS, número de serie) se **conservan** los campos de
+  autor y copyright.
+- Botón "pedir permiso de uso", que contacta al autor sin exponer su correo.
+
 **Modelo**: migración en `avistamientos`: `foto_licencia` (enum, `NULL` = sin
 elegir) y `permite_entrenamiento BOOLEAN DEFAULT false`. `fromJson` no las acepta
 en `POST`/`PATCH` genérico: solo `.../compartir` y un endpoint
