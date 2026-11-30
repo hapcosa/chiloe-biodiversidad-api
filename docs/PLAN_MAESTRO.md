@@ -670,6 +670,8 @@ Mantener paridad con minikube. Aprendes Kubernetes una sola vez. Si más adelant
 
 > La **Fase 9** (turismo y comunidad) tiene su propio documento:
 > [PLAN_FASE_9_TURISMO_Y_COMUNIDAD.md](PLAN_FASE_9_TURISMO_Y_COMUNIDAD.md).
+> La **Fase 10** (portal web público, clima y mareas, recetas y saberes, moderación
+> con IA local, eventos) también: [PLAN_FASE_10_SABERES_Y_SALIDAS.md](PLAN_FASE_10_SABERES_Y_SALIDAS.md).
 
 ### Fase 0 — Preparación (esta semana)
 
