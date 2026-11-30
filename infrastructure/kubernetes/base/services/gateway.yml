@@ -9,6 +9,17 @@ data:
         worker_connections 1024;
     }
     http {
+        # Lectura sin sesión (ADR P1): mismas reglas que nginx.prod.conf.
+        map $http_authorization $sin_token {
+            ""      1;
+            default 0;
+        }
+        map "$request_method:$sin_token" $escritura_anonima {
+            "~^(GET|HEAD):" 0;
+            "~:1$"          1;
+            default         0;
+        }
+
         upstream auth_service {
             server auth-service:8081;
         }
@@ -27,6 +38,42 @@ data:
                 proxy_pass http://auth_service/api/v1/auth/verify;
                 proxy_pass_request_body off;
                 proxy_set_header Content-Length "";
+            }
+
+            # Sin Authorization responde 204 sin X-User-*: especies-api recibe
+            # la petición como anónima. Un token presente se verifica.
+            location = /auth/verify-opcional {
+                internal;
+                if ($sin_token) {
+                    return 204;
+                }
+                proxy_pass http://auth_service/api/v1/auth/verify;
+                proxy_pass_request_body off;
+                proxy_set_header Content-Length "";
+            }
+
+            # Identificaciones: siguen exigiendo sesión (el listado no comprueba
+            # si el encuentro es privado). Va antes que la regex pública porque
+            # nginx usa la primera regex que coincide.
+            location ~ ^/api/v1/avistamientos/[0-9]+/identificaciones {
+                auth_request /auth/verify;
+                auth_request_set $auth_user_id $upstream_http_x_user_id;
+                auth_request_set $auth_user_role $upstream_http_x_user_role;
+                proxy_set_header X-User-Id $auth_user_id;
+                proxy_set_header X-User-Role $auth_user_role;
+                proxy_pass http://especies_api;
+            }
+
+            location ~ ^/api/v1/(especies|avistamientos|areas-protegidas|portada|categorias)(/|$) {
+                if ($escritura_anonima) {
+                    return 401;
+                }
+                auth_request /auth/verify-opcional;
+                auth_request_set $auth_user_id $upstream_http_x_user_id;
+                auth_request_set $auth_user_role $upstream_http_x_user_role;
+                proxy_set_header X-User-Id $auth_user_id;
+                proxy_set_header X-User-Role $auth_user_role;
+                proxy_pass http://especies_api;
             }
 
             location /api/v1/ {

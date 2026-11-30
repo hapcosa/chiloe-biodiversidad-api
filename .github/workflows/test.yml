@@ -116,6 +116,17 @@ jobs:
       - name: Build
         run: npm run build
 
+  # Gateway (nginx): lectura sin sesión y rutas que siguen exigiendo sesión,
+  # contra nginx.dev.conf, nginx.prod.conf y el ConfigMap de K8s.
+  test-gateway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lectura anónima
+        run: services/gateway/tests/lectura_anonima.sh
+
   # Auth Service (Go)
   test-auth-service:
     runs-on: ubuntu-latest

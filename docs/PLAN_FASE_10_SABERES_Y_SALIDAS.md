@@ -88,11 +88,15 @@ Cada viñeta "PR" es un PR independiente contra `master`, en el orden propuesto.
 
 ### Fase 10.0 — Rescatar el portal público (1–2 semanas)
 
-- **PR 1 `fix(gateway): lecturas anónimas en rutas públicas`** — `auth_request`
+- **PR 1 `fix(gateway): lecturas anónimas en rutas públicas`** ✅ (ADR #29) — `auth_request`
   opcional para `GET` (un `location` interno que devuelve 200 sin headers cuando no
   hay `Authorization`), en `nginx.dev.conf`, `nginx.prod.conf` y el overlay K8s.
   Tests: anónimo ve solo lo publicado; un token inválido sigue dando 401; `POST`
   sigue exigiendo token. ADR P1.
+- **Pendiente detectado en el PR 1**: `GET /avistamientos/{id}/identificaciones`
+  no comprueba si el encuentro es privado (cualquier sesión ve las
+  identificaciones de un encuentro privado ajeno). Aplicar `puedeVerAvistamiento`
+  y después abrirlo a lectura anónima.
 - **PR 2 `feat(web-publica): portal público v1`** — el código de DeepSeek con R2,
   R3, R6 y R8 resueltos, más el build en el `Dockerfile` del gateway (R4).
 - **PR 3 `refactor(panel): rediseño visual`** — el shell nuevo del panel, aparte.

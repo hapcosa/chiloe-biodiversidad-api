@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+# Tests de la lectura sin sesión del gateway (ADR P1, Fase 10.0).
+#
+# Levanta nginx con la configuración real (dev, prod y el ConfigMap de K8s)
+# delante de dos dobles: un auth-service que acepta solo "Bearer valido" y un
+# especies-api que devuelve las cabeceras de identidad que le llegaron. Así se
+# comprueba lo que importa del gateway —quién llega con qué identidad— sin
+# compilar el C++ ni levantar Postgres.
+#
+# Uso: services/gateway/tests/lectura_anonima.sh   (requiere Docker)
+set -euo pipefail
+
+NGINX_IMAGE="nginx:1.25-alpine"
+RAIZ="$(cd "$(dirname "$0")/../../.." && pwd)"
+TRABAJO="$(mktemp -d)"
+RED="gw-test-$$"
+FALLOS=0
+
+limpiar() {
+    docker rm -f "${RED}-gw" "${RED}-auth" "${RED}-api" >/dev/null 2>&1 || true
+    docker network rm "$RED" >/dev/null 2>&1 || true
+    rm -rf "$TRABAJO"
+}
+trap limpiar EXIT
+
+cat >"$TRABAJO/auth.conf" <<'EOF'
+events {}
+http {
+    server {
+        listen 8081;
+        location = /api/v1/auth/verify {
+            if ($http_authorization = "Bearer valido") {
+                add_header X-User-ID 7;
+                add_header X-User-Role user;
+                return 200 '{"valid":true}';
+            }
+            return 401 '{"error":"Unauthorized"}';
+        }
+    }
+}
+EOF
+
+cat >"$TRABAJO/api.conf" <<'EOF'
+events {}
+http {
+    server {
+        listen 9080;
+        listen 9081;
+        location / {
+            default_type text/plain;
+            return 200 "api id=[$http_x_user_id] role=[$http_x_user_role]\n";
+        }
+    }
+}
+EOF
+
+# El ConfigMap de K8s embebe el nginx.conf bajo `nginx.conf: |` con 4 espacios.
+awk '/^  nginx.conf: \|/{dentro=1; next} dentro && /^---/{exit} dentro{sub(/^    /, ""); print}' \
+    "$RAIZ/infrastructure/kubernetes/base/services/gateway.yml" >"$TRABAJO/k8s.conf"
+
+docker network create "$RED" >/dev/null
+docker run -d --name "${RED}-auth" --network "$RED" --network-alias auth-service \
+    -v "$TRABAJO/auth.conf:/etc/nginx/nginx.conf:ro" "$NGINX_IMAGE" >/dev/null
+docker run -d --name "${RED}-api" --network "$RED" --network-alias especies-api \
+    -v "$TRABAJO/api.conf:/etc/nginx/nginx.conf:ro" "$NGINX_IMAGE" >/dev/null
+
+# Peticiones desde un contenedor en la misma red: no publica puertos en el host.
+pedir() {
+    docker run --rm --network "$RED" curlimages/curl:8.10.1 -s -o - -w '\n%{http_code}' "$@"
+}
+
+esperar() {
+    local esperado_codigo="$1" esperado_cuerpo="$2" descripcion="$3"; shift 3
+    local salida codigo cuerpo
+    salida="$(pedir "$@")"
+    codigo="${salida##*$'\n'}"
+    cuerpo="${salida%$'\n'*}"
+    if [[ "$codigo" == "$esperado_codigo" && "$cuerpo" == *"$esperado_cuerpo"* ]]; then
+        echo "  ok   $descripcion"
+    else
+        echo "  FALLA $descripcion: esperado $esperado_codigo '$esperado_cuerpo', obtenido $codigo '$cuerpo'"
+        FALLOS=$((FALLOS + 1))
+    fi
+}
+
+probar() {
+    local nombre="$1" conf="$2" gw="http://${RED}-gw"
+    echo "== $nombre"
+    docker rm -f "${RED}-gw" >/dev/null 2>&1 || true
+    docker run -d --name "${RED}-gw" --network "$RED" \
+        -v "$conf:/etc/nginx/nginx.conf:ro" "$NGINX_IMAGE" >/dev/null
+    for _ in $(seq 1 30); do
+        pedir "$gw/health" >/dev/null 2>&1 && break
+        sleep 0.5
+    done
+
+    local anonimo="api id=[] role=[]"
+    local sesion="api id=[7] role=[user]"
+
+    for ruta in /api/v1/especies /api/v1/especies/3 /api/v1/avistamientos \
+                /api/v1/avistamientos/5 "/api/v1/avistamientos/mapa?bbox=1,2,3,4&zoom=8" \
+                /api/v1/areas-protegidas /api/v1/portada /api/v1/categorias; do
+        esperar 200 "$anonimo" "GET $ruta sin token llega anónimo" "$gw$ruta"
+    done
+
+    esperar 200 "$anonimo" "cabeceras X-User-* inventadas por el cliente se descartan" \
+        -H 'X-User-Id: 1' -H 'X-User-Role: admin' "$gw/api/v1/especies"
+    esperar 200 "$sesion" "GET con token válido llega con identidad" \
+        -H 'Authorization: Bearer valido' "$gw/api/v1/especies"
+    esperar 401 "" "GET con token inválido sigue siendo 401" \
+        -H 'Authorization: Bearer falso' "$gw/api/v1/especies"
+
+    esperar 401 "" "POST sin token se corta en el gateway" \
+        -X POST -d '{}' "$gw/api/v1/especies"
+    esperar 401 "" "PATCH sin token se corta en el gateway" \
+        -X PATCH "$gw/api/v1/avistamientos/3/compartir"
+    esperar 401 "" "DELETE sin token se corta en el gateway" \
+        -X DELETE "$gw/api/v1/categorias/2"
+    esperar 200 "$sesion" "POST con token válido llega con identidad" \
+        -X POST -d '{}' -H 'Authorization: Bearer valido' "$gw/api/v1/avistamientos"
+
+    esperar 401 "" "identificaciones siguen exigiendo sesión" \
+        "$gw/api/v1/avistamientos/5/identificaciones"
+    esperar 200 "$sesion" "identificaciones con token válido" \
+        -H 'Authorization: Bearer valido' "$gw/api/v1/avistamientos/5/identificaciones"
+    esperar 401 "" "rutas no públicas siguen exigiendo sesión" \
+        "$gw/api/v1/curaduria/usuarios"
+}
+
+# Sin IPv6 en la red de pruebas de Docker: se comenta el listen [::]:80.
+sed 's/^\([[:space:]]*\)listen \[::\]:80;/\1# listen [::]:80;/' \
+    "$RAIZ/services/gateway/nginx.dev.conf" >"$TRABAJO/dev.conf"
+sed 's/^\([[:space:]]*\)listen \[::\]:80;/\1# listen [::]:80;/' \
+    "$RAIZ/services/gateway/nginx.prod.conf" >"$TRABAJO/prod.conf"
+
+probar "nginx.dev.conf" "$TRABAJO/dev.conf"
+probar "nginx.prod.conf" "$TRABAJO/prod.conf"
+probar "kubernetes gateway.yml" "$TRABAJO/k8s.conf"
+
+if ((FALLOS > 0)); then
+    echo "$FALLOS comprobaciones fallaron"
+    exit 1
+fi
+echo "Todo en orden"
