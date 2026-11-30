@@ -9,6 +9,7 @@
 #include "../repository/avistamiento_repository.hpp"
 #include "../repository/especie_repository.hpp"
 #include "../repository/identificacion_repository.hpp"
+#include "avistamiento_visibilidad.hpp"
 #include "moderacion_service.hpp"
 
 // Identificación comunitaria de avistamientos (ADR #14). Es independiente de
@@ -27,12 +28,18 @@ public:
                           std::shared_ptr<IEspecieRepository> especies,
                           std::shared_ptr<ModeracionService> moderacion);
 
-    std::vector<Identificacion> getIdentificaciones(int avistamientoId);
+    // Un avistamiento que el solicitante no puede ver (privado ajeno, o sin
+    // aprobar para quien no es su autor ni modera) responde como inexistente:
+    // las identificaciones no pueden ser la puerta trasera de lo que
+    // `puedeVerAvistamiento` oculta en la ficha.
+    std::vector<Identificacion> getIdentificaciones(int avistamientoId,
+                                                    const VisibilidadSolicitante& solicitante);
     std::optional<Identificacion> getIdentificacionById(int id);
 
     // `rol` sale de la identidad verificada por el gateway. Marca la
     // identificación como decisiva si quien la hace cura la categoría de esa
     // especie: el voto decisivo se decide aquí, nunca se acepta del cuerpo.
+    // Solo se identifica lo que se puede ver, con la misma regla que la ficha.
     Identificacion identificar(int avistamientoId,
                                int usuarioId,
                                const std::string& rol,
