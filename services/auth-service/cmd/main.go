@@ -49,7 +49,8 @@ func main() {
 	}
 
 	// Inicializar servicios
-	authService := services.NewAuthService(db, redisClient, cfg.JWT)
+	authService := services.NewAuthService(db, redisClient, cfg.JWT,
+		services.NewEspeciesPurgador(cfg.Services.EspeciesAPIURL))
 	oauthService := services.NewOAuthService(cfg.OAuth)
 
 	// Configurar Gin

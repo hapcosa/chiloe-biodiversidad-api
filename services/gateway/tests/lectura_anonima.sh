@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests de las rutas públicas del gateway: lectura sin sesión (ADR #29) y el
-# portal servido en la raíz (ADR #31).
+# portal servido en la raíz (ADR #32).
 #
 # Levanta nginx con la configuración real (dev, prod y el ConfigMap de K8s)
 # delante de dos dobles: un auth-service que acepta solo "Bearer valido" y un

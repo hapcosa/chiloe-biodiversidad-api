@@ -2,7 +2,7 @@
 
 SPA de divulgación para el archipiélago de Chiloé. Consume las lecturas
 públicas de `especies-api`, que no piden sesión (ADR #29), con la app móvil como
-referencia de contenido. Se sirve desde la raíz del gateway (ADR #31); el panel
+referencia de contenido. Se sirve desde la raíz del gateway (ADR #32); el panel
 de curaduría sigue bajo `/curaduria/`.
 
 ## Alcance v1

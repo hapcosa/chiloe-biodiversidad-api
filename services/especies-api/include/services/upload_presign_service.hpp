@@ -59,6 +59,13 @@ public:
                                 const std::string& key) const;
 
     bool objectExists(const std::string& bucket, const std::string& key) const;
+
+    // Idempotente: borrar un objeto que ya no existe no es un error.
+    void deleteObject(const std::string& bucket, const std::string& key) const;
+
+    // Prefijo de las URLs que devuelve createPublicUrl para ese bucket, con la
+    // barra final. Sirve para reconocer una URL propia y recuperar su key.
+    std::string publicBaseUrl(const std::string& bucket) const;
     const UploadStorageConfig& getConfig() const;
 
 private:
