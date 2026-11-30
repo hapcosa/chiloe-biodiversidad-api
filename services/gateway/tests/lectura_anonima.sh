@@ -129,10 +129,12 @@ probar() {
     esperar 200 "$sesion" "POST con token válido llega con identidad" \
         -X POST -d '{}' -H 'Authorization: Bearer valido' "$gw/api/v1/avistamientos"
 
-    esperar 401 "" "identificaciones siguen exigiendo sesión" \
+    esperar 200 "$anonimo" "GET identificaciones sin token llega anónimo" \
         "$gw/api/v1/avistamientos/5/identificaciones"
-    esperar 200 "$sesion" "identificaciones con token válido" \
-        -H 'Authorization: Bearer valido' "$gw/api/v1/avistamientos/5/identificaciones"
+    esperar 401 "" "POST identificación sin token se corta en el gateway" \
+        -X POST -d '{}' "$gw/api/v1/avistamientos/5/identificaciones"
+    esperar 200 "$sesion" "POST identificación con token válido" \
+        -X POST -d '{}' -H 'Authorization: Bearer valido' "$gw/api/v1/avistamientos/5/identificaciones"
     esperar 401 "" "rutas no públicas siguen exigiendo sesión" \
         "$gw/api/v1/curaduria/usuarios"
 

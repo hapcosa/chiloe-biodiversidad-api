@@ -83,7 +83,16 @@ void IdentificacionController::getAll(const Pistache::Rest::Request& request,
                                       Pistache::Http::ResponseWriter response) {
     try {
         const int avistamientoId = request.param(":id").as<int>();
-        const auto identificaciones = service->getIdentificaciones(avistamientoId);
+
+        // Lectura pública (ADR #29): sin sesión el solicitante es anónimo y
+        // solo pasa lo aprobado y público.
+        VisibilidadSolicitante solicitante;
+        if (const auto identity = extractIdentity(request)) {
+            solicitante.usuario_id = identity->userId;
+            solicitante.puede_moderar = identity->canModerate();
+        }
+        const auto identificaciones =
+            service->getIdentificaciones(avistamientoId, solicitante);
 
         json data = json::array();
         for (const auto& identificacion : identificaciones) {
