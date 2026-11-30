@@ -19,9 +19,10 @@ import (
 )
 
 type AuthService struct {
-	db     *gorm.DB
-	redis  *redis.Client
-	config config.JWTConfig
+	db       *gorm.DB
+	redis    *redis.Client
+	config   config.JWTConfig
+	purgador PurgadorDatos
 }
 
 type Claims struct {
@@ -46,11 +47,12 @@ var (
 	ErrInvalidRole        = errors.New("invalid role")
 )
 
-func NewAuthService(db *gorm.DB, redis *redis.Client, config config.JWTConfig) *AuthService {
+func NewAuthService(db *gorm.DB, redis *redis.Client, config config.JWTConfig, purgador PurgadorDatos) *AuthService {
 	return &AuthService{
-		db:     db,
-		redis:  redis,
-		config: config,
+		db:       db,
+		redis:    redis,
+		config:   config,
+		purgador: purgador,
 	}
 }
 
