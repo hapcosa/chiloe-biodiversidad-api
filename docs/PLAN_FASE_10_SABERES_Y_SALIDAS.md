@@ -97,7 +97,7 @@ Cada viñeta "PR" es un PR independiente contra `master`, en el orden propuesto.
   no comprueba si el encuentro es privado (cualquier sesión ve las
   identificaciones de un encuentro privado ajeno). Aplicar `puedeVerAvistamiento`
   y después abrirlo a lectura anónima.
-- **PR 2 `feat(web-publica): portal público v1`** — el código de DeepSeek con R2,
+- **PR 2 `feat(web-publica): portal público v1`** ✅ (ADR #31) — el código de DeepSeek con R2,
   R3, R6 y R8 resueltos, más el build en el `Dockerfile` del gateway (R4).
 - **PR 3 `refactor(panel): rediseño visual`** — el shell nuevo del panel, aparte.
 - Paridad con la APK: listar en una tabla qué pantalla de `mobile/src/screens/`

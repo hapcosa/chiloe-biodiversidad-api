@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Tests de la lectura sin sesión del gateway (ADR P1, Fase 10.0).
+# Tests de las rutas públicas del gateway: lectura sin sesión (ADR #29) y el
+# portal servido en la raíz (ADR #31).
 #
 # Levanta nginx con la configuración real (dev, prod y el ConfigMap de K8s)
 # delante de dos dobles: un auth-service que acepta solo "Bearer valido" y un
@@ -58,6 +59,14 @@ EOF
 awk '/^  nginx.conf: \|/{dentro=1; next} dentro && /^---/{exit} dentro{sub(/^    /, ""); print}' \
     "$RAIZ/infrastructure/kubernetes/base/services/gateway.yml" >"$TRABAJO/k8s.conf"
 
+# Contenido estático mínimo: lo que hornea el Dockerfile (portal en la raíz,
+# panel bajo /curaduria/, docs-api.json).
+mkdir -p "$TRABAJO/html/curaduria" "$TRABAJO/html/assets"
+echo "portal-index" >"$TRABAJO/html/index.html"
+echo "portal-asset" >"$TRABAJO/html/assets/app-abc123.js"
+echo "panel-index" >"$TRABAJO/html/curaduria/index.html"
+echo '{"docs":true}' >"$TRABAJO/html/docs-api.json"
+
 docker network create "$RED" >/dev/null
 docker run -d --name "${RED}-auth" --network "$RED" --network-alias auth-service \
     -v "$TRABAJO/auth.conf:/etc/nginx/nginx.conf:ro" "$NGINX_IMAGE" >/dev/null
@@ -84,11 +93,12 @@ esperar() {
 }
 
 probar() {
-    local nombre="$1" conf="$2" gw="http://${RED}-gw"
+    local nombre="$1" conf="$2" sirve_estaticos="${3:-no}" gw="http://${RED}-gw"
     echo "== $nombre"
     docker rm -f "${RED}-gw" >/dev/null 2>&1 || true
     docker run -d --name "${RED}-gw" --network "$RED" \
-        -v "$conf:/etc/nginx/nginx.conf:ro" "$NGINX_IMAGE" >/dev/null
+        -v "$conf:/etc/nginx/nginx.conf:ro" -v "$TRABAJO/html:/etc/nginx/html:ro" \
+        "$NGINX_IMAGE" >/dev/null
     for _ in $(seq 1 30); do
         pedir "$gw/health" >/dev/null 2>&1 && break
         sleep 0.5
@@ -125,6 +135,17 @@ probar() {
         -H 'Authorization: Bearer valido' "$gw/api/v1/avistamientos/5/identificaciones"
     esperar 401 "" "rutas no públicas siguen exigiendo sesión" \
         "$gw/api/v1/curaduria/usuarios"
+
+    # El ConfigMap de K8s no sirve estáticos (no hay portal ni panel ahí).
+    [[ "$sirve_estaticos" == "si" ]] || return 0
+
+    esperar 200 "portal-index" "/ sirve el portal" "$gw/"
+    esperar 200 "portal-index" "una ruta del portal recarga en su index" "$gw/especies/12"
+    esperar 200 "portal-asset" "los assets del portal se sirven tal cual" "$gw/assets/app-abc123.js"
+    esperar 200 "panel-index" "el panel sigue bajo /curaduria/" "$gw/curaduria/especies/3"
+    esperar 200 '"docs":true' "docs-api.json sigue disponible" "$gw/docs-api.json"
+    esperar 404 '"code": 404' "una ruta /api/ inexistente es 404 JSON, no el portal" \
+        "$gw/api/v1/no-existe"
 }
 
 # Sin IPv6 en la red de pruebas de Docker: se comenta el listen [::]:80.
@@ -133,8 +154,8 @@ sed 's/^\([[:space:]]*\)listen \[::\]:80;/\1# listen [::]:80;/' \
 sed 's/^\([[:space:]]*\)listen \[::\]:80;/\1# listen [::]:80;/' \
     "$RAIZ/services/gateway/nginx.prod.conf" >"$TRABAJO/prod.conf"
 
-probar "nginx.dev.conf" "$TRABAJO/dev.conf"
-probar "nginx.prod.conf" "$TRABAJO/prod.conf"
+probar "nginx.dev.conf" "$TRABAJO/dev.conf" si
+probar "nginx.prod.conf" "$TRABAJO/prod.conf" si
 probar "kubernetes gateway.yml" "$TRABAJO/k8s.conf"
 
 if ((FALLOS > 0)); then
