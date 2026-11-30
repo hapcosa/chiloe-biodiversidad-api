@@ -14,8 +14,10 @@ IdentificacionService::IdentificacionService(
       moderacion(std::move(moderacion)) {}
 
 std::vector<Identificacion> IdentificacionService::getIdentificaciones(
-    int avistamientoId) {
-    if (!avistamientos->findById(avistamientoId)) {
+    int avistamientoId,
+    const VisibilidadSolicitante& solicitante) {
+    const auto avistamiento = avistamientos->findById(avistamientoId);
+    if (!avistamiento || !puedeVerAvistamiento(*avistamiento, solicitante)) {
         throw std::out_of_range("avistamiento no encontrado");
     }
     return repository->findByAvistamiento(avistamientoId);
@@ -30,8 +32,12 @@ Identificacion IdentificacionService::identificar(
     int usuarioId,
     const std::string& rol,
     const Identificacion& identificacion) {
+    VisibilidadSolicitante solicitante;
+    solicitante.usuario_id = usuarioId;
+    solicitante.puede_moderar = rol == "admin" || rol == "moderator";
+
     const auto avistamiento = avistamientos->findById(avistamientoId);
-    if (!avistamiento) {
+    if (!avistamiento || !puedeVerAvistamiento(*avistamiento, solicitante)) {
         throw std::out_of_range("avistamiento no encontrado");
     }
 

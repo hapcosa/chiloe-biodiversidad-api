@@ -41,6 +41,8 @@
 #     admin otorga una insignia de rol y la regla de que las automáticas solo
 #     las da el recálculo (Fase 9, PR 11). El recálculo en sí es una sentencia
 #     SQL y no se cubre aquí.
+#   - identificacion_service.cpp: que listar o crear identificaciones respete
+#     la misma visibilidad que la ficha del avistamiento.
 #   - avistamiento_visibilidad.cpp: quién puede ver avistamientos sin aprobar y
 #     quién ve su ubicación exacta, aislado de Pistache para fijar la regla sin
 #     levantar el servidor. El difuminado de especies amenazadas se prueba aquí
@@ -57,6 +59,7 @@ add_executable(unit_tests
         test_postulacion_curador.cpp
         test_especie_estado.cpp
         test_identificacion.cpp
+        test_identificacion_service.cpp
         test_timestamps.cpp
         test_fechas.cpp
         test_mapa_celdas.cpp
@@ -78,6 +81,7 @@ add_executable(unit_tests
         ${CMAKE_SOURCE_DIR}/src/models/identificacion.cpp
         ${CMAKE_SOURCE_DIR}/src/models/avistamiento.cpp
         ${CMAKE_SOURCE_DIR}/src/services/avistamiento_visibilidad.cpp
+        ${CMAKE_SOURCE_DIR}/src/services/identificacion_service.cpp
         ${CMAKE_SOURCE_DIR}/src/utils/timestamps.cpp
         ${CMAKE_SOURCE_DIR}/src/utils/fechas.cpp
         ${CMAKE_SOURCE_DIR}/src/utils/conservacion.cpp
