@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { useSesion } from '../auth/sesion';
 import { cargarGoogleIdentity, googleClientId } from '../auth/google';
 import { Aviso } from '../componentes/Aviso';
+import { HojaIcono } from '../componentes/IconosPanel';
 
 export function Login() {
   const { usuario, entrar, entrarConGoogle } = useSesion();
@@ -73,50 +74,87 @@ export function Login() {
   }
 
   return (
-    <div className="login">
-      <form onSubmit={enviar}>
-        <h1>Curaduría</h1>
-        <p className="ayuda">
-          Biodiversidad de Chiloé. Entra con la misma cuenta que usas en la app.
-        </p>
-
-        <div className="login-google" ref={contenedorGoogle} />
-        {!googleListo && (
-          <p className="ayuda">Si entraste a la app con Google, usa ese mismo botón aquí.</p>
-        )}
-
-        <div className="login-separador">
-          <span>o con correo</span>
+    <div className="acceso">
+      <aside className="acceso__portada">
+        <div className="acceso__portada-texto">
+          <span className="acceso__sello">
+            <HojaIcono />
+          </span>
+          <p className="acceso__ceja">Archipiélago de Chiloé · Chile</p>
+          <h2>
+            La biodiversidad se cuida
+            <br />
+            <em>escribiéndola</em>
+          </h2>
+          <p className="acceso__entrada">
+            Cada ficha publicada es una forma de mirar el bosque, la turbera y el
+            mar con más atención. Este panel es donde ese trabajo se ordena.
+          </p>
+          <span className="acceso__pie-portada">Cinco reinos · un territorio</span>
         </div>
+      </aside>
 
-        <label>
-          Correo
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="username"
-            required
-          />
-        </label>
+      <main className="acceso__area">
+        <div className="acceso__caja">
+          <p className="ceja">
+            <span className="ceja__linea" />
+            Panel de curaduría
+          </p>
+          <h1>Entrar al panel</h1>
+          <p className="ayuda">
+            Usa la misma cuenta con la que entras a la app móvil. Solo las cuentas
+            con permisos de curaduría pueden publicar fichas.
+          </p>
 
-        <label>
-          Contraseña
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            required
-          />
-        </label>
+          <div className="login-google" ref={contenedorGoogle} />
+          {!googleListo && (
+            <p className="ayuda ayuda--google">
+              Si entraste a la app con Google, usa ese mismo botón aquí.
+            </p>
+          )}
 
-        {error && <Aviso tono="error">{error}</Aviso>}
+          <div className="login-separador">
+            <span>o con correo</span>
+          </div>
 
-        <button type="submit" disabled={enviando}>
-          {enviando ? 'Entrando…' : 'Entrar'}
-        </button>
-      </form>
+          <form onSubmit={enviar}>
+            <label>
+              Correo
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="username"
+                placeholder="nombre@correo.cl"
+                required
+              />
+            </label>
+
+            <label>
+              Contraseña
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                placeholder="Tu contraseña"
+                required
+              />
+            </label>
+
+            {error && <Aviso tono="error">{error}</Aviso>}
+
+            <button type="submit" className="boton-principal" disabled={enviando}>
+              {enviando ? 'Entrando…' : 'Entrar'}
+            </button>
+          </form>
+
+          <p className="acceso__nota">
+            Acceso restringido al equipo editorial. Si necesitas permisos, pide una
+            postulación a curaduría desde la app.
+          </p>
+        </div>
+      </main>
     </div>
   );
 }
