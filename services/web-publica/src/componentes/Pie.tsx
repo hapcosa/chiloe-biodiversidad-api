@@ -46,7 +46,10 @@ export function Pie() {
       </div>
 
       <div className="contenedor pie__abajo">
-        <span>Chiloé Silvestre · versión de desarrollo</span>
+        <span>
+          Chiloé Silvestre · <Link to="/privacidad">Privacidad</Link> ·{' '}
+          <Link to="/eliminar-cuenta">Eliminar mi cuenta</Link>
+        </span>
         <span>Fotografías de sus autores, con la licencia indicada en cada ficha.</span>
       </div>
     </footer>

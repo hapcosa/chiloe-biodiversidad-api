@@ -14,6 +14,9 @@ de curaduría sigue bajo `/curaduria/`.
   especies amenazadas difuminada por el servidor) y su ficha.
 - Guardados en `localStorage`: no hay cuentas ni sesión en el portal.
 - Sin formularios de escritura: publicar sigue siendo tarea del panel y la app.
+- `/privacidad` y `/eliminar-cuenta`: política de privacidad y cómo pedir el
+  borrado de la cuenta, ambas exigidas por Play Store. El responsable y el correo
+  de contacto viven en `src/datos/responsable.ts`.
 
 ## Fotos y créditos
 
