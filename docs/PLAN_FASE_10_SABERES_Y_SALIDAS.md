@@ -59,11 +59,12 @@ rama `feat/web-publica-curaduria`, **nada commiteado**.
   opciones que iNaturalist, **incluida "todos los derechos reservados"** ("Licencias
   de fotografías", §3).
 
+- **Lecturas sin login: sí** (ADR P1 aceptado). Se abre solo `GET` en rutas
+  públicas; las reglas de anónimo de `especies-api` deciden qué se ve.
+
 ### Pendientes
 
-1. **¿Abrimos lecturas anónimas** de especies, avistamientos públicos, áreas y
-   eventos? Sin eso no hay portal público (R1).
-2. **Saberes indígenas**: buscar contacto con alguna organización williche o
+1. **Saberes indígenas**: buscar contacto con alguna organización williche o
    comunidad local para conversar el rescate de recetas tradicionales antes de
    abrir esa categoría (ver §3.2, "consentimiento cultural").
 
@@ -73,7 +74,7 @@ rama `feat/web-publica-curaduria`, **nada commiteado**.
 
 | # | Decisión propuesta | Alternativas | Razón |
 |---|--------------------|--------------|-------|
-| P1 | **Portal público SPA** en `services/web-publica/`, compilado en la imagen del gateway y servido en `/`. El gateway deja pasar `GET` **sin token** a rutas públicas (`especies`, `avistamientos`, `areas-protegidas`, `portada`, `categorias`, `recetas`, `eventos`, `clima`): si hay token se verifica y se propagan `X-User-*`; si no, la petición llega anónima y `especies-api` aplica las reglas de anónimo que ya tiene (solo publicadas, solo aprobado+público, coordenadas difuminadas) | SSR con Next.js / mantener todo autenticado | Mismo patrón del ADR #15, sin procesos nuevos. Riesgo: SEO pobre en una SPA; si importa, prerender de fichas en build más adelante |
+| P1 ✅ aceptada 2026-11-30 | **Portal público SPA** en `services/web-publica/`, compilado en la imagen del gateway y servido en `/`. El gateway deja pasar `GET` **sin token** a rutas públicas (`especies`, `avistamientos`, `areas-protegidas`, `portada`, `categorias`, `recetas`, `eventos`, `clima`): si hay token se verifica y se propagan `X-User-*`; si no, la petición llega anónima y `especies-api` aplica las reglas de anónimo que ya tiene (solo publicadas, solo aprobado+público, coordenadas difuminadas) | SSR con Next.js / mantener todo autenticado | Mismo patrón del ADR #15, sin procesos nuevos. Riesgo: SEO pobre en una SPA; si importa, prerender de fichas en build más adelante |
 | P2 | **Recetas y saberes** son contenido de la comunidad con moderación previa, en `especies-api` (comparten especies, storage, moderación y panel). Se registra como excepción explícita al "fuera de alcance: comentarios o foros" del §1: no son conversación, son fichas con autor | Sistema de comentarios genérico / servicio aparte | Necesitan unirse a `especies` y reutilizar la bandeja de moderación ya construida |
 | P3 ✅ aceptada 2026-11-30 | **`salidas-service` en Go** (Gin, como `auth-service`) para clima, mareas y eventos: todo es *datos externos que se ingieren, cachean y sirven por ubicación* | Meterlo en `especies-api` | En C++ cada cliente HTTP + JSON + cron cuesta el triple; en Go es la biblioteca estándar. Dominio distinto del catálogo. Usa el mismo Postgres (schema propio) y Redis |
 | P4 | **Moderación asistida por IA local**: un worker Python + ONNX Runtime CPU puntúa fotos y textos y **solo ordena y marca** la cola; publicar o rechazar sigue siendo humano | IA que decide sola / API cloud de terceros | Coherente con el ADR #14 y con la preferencia de IA local del §12; volumen bajo (decenas al día) → latencia irrelevante; las fotos no salen del servidor |
