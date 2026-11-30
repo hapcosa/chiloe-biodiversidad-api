@@ -416,8 +416,13 @@ std::string UploadPresignService::createPublicUrl(const std::string& bucket,
            uriEncode(bucket + "/" + key, false);
 }
 
-bool UploadPresignService::objectExists(const std::string& bucket,
-                                        const std::string& key) const {
+namespace {
+
+// HEAD o DELETE firmados contra el endpoint interno; devuelve el código HTTP.
+long sendSignedRequest(const UploadStorageConfig& storageConfig,
+                       const std::string& method,
+                       const std::string& bucket,
+                       const std::string& key) {
     validateAllowedBucket(storageConfig, bucket);
     validateObjectKeyFormat(key);
     if (storageConfig.accessKeyId.empty() ||
@@ -426,7 +431,7 @@ bool UploadPresignService::objectExists(const std::string& bucket,
     }
 
     const SignedUrl signedUrl =
-        createSignedUrl(storageConfig, "HEAD", bucket, key,
+        createSignedUrl(storageConfig, method, bucket, key,
                         storageConfig.endpoint, {}, 60);
 
     CURL* curl = curl_easy_init();
@@ -435,7 +440,11 @@ bool UploadPresignService::objectExists(const std::string& bucket,
     }
 
     curl_easy_setopt(curl, CURLOPT_URL, signedUrl.url.c_str());
-    curl_easy_setopt(curl, CURLOPT_NOBODY, 1L);
+    if (method == "HEAD") {
+        curl_easy_setopt(curl, CURLOPT_NOBODY, 1L);
+    } else {
+        curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, method.c_str());
+    }
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 5L);
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 0L);
 
@@ -447,6 +456,14 @@ bool UploadPresignService::objectExists(const std::string& bucket,
     if (result != CURLE_OK) {
         throw std::runtime_error("No se pudo consultar object storage");
     }
+    return responseCode;
+}
+
+}  // namespace
+
+bool UploadPresignService::objectExists(const std::string& bucket,
+                                        const std::string& key) const {
+    const long responseCode = sendSignedRequest(storageConfig, "HEAD", bucket, key);
     if (responseCode == 200) {
         return true;
     }
@@ -456,6 +473,27 @@ bool UploadPresignService::objectExists(const std::string& bucket,
 
     throw std::runtime_error(
         "Object storage respondió HTTP " + std::to_string(responseCode));
+}
+
+void UploadPresignService::deleteObject(const std::string& bucket,
+                                        const std::string& key) const {
+    const long responseCode =
+        sendSignedRequest(storageConfig, "DELETE", bucket, key);
+    // S3 responde 204 aunque el objeto no exista; MinIO también. El 404 se
+    // acepta igual para que reintentar un borrado a medias no falle.
+    if (responseCode == 204 || responseCode == 200 || responseCode == 404) {
+        return;
+    }
+
+    throw std::runtime_error(
+        "Object storage respondió HTTP " + std::to_string(responseCode) +
+        " al borrar");
+}
+
+std::string UploadPresignService::publicBaseUrl(const std::string& bucket) const {
+    validateAllowedBucket(storageConfig, bucket);
+    return normalizeEndpoint(storageConfig.publicEndpoint) + "/" +
+           uriEncode(bucket, false) + "/";
 }
 
 const UploadStorageConfig& UploadPresignService::getConfig() const {
