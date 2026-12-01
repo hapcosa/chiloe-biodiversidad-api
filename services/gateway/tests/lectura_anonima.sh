@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Tests de las rutas públicas del gateway: lectura sin sesión (ADR #29) y el
-# portal servido en la raíz (ADR #32).
+# Tests de las rutas públicas del gateway: lectura sin sesión (ADR #29), el
+# portal servido en la raíz (ADR #32) y el clima de salidas-service (ADR #33).
 #
 # Levanta nginx con la configuración real (dev, prod y el ConfigMap de K8s)
 # delante de dos dobles: un auth-service que acepta solo "Bearer valido" y un
@@ -47,6 +47,7 @@ http {
     server {
         listen 9080;
         listen 9081;
+        listen 8082;
         location / {
             default_type text/plain;
             return 200 "api id=[$http_x_user_id] role=[$http_x_user_role]\n";
@@ -70,7 +71,9 @@ echo '{"docs":true}' >"$TRABAJO/html/docs-api.json"
 docker network create "$RED" >/dev/null
 docker run -d --name "${RED}-auth" --network "$RED" --network-alias auth-service \
     -v "$TRABAJO/auth.conf:/etc/nginx/nginx.conf:ro" "$NGINX_IMAGE" >/dev/null
+# El mismo doble responde también como salidas-service (puerto 8082).
 docker run -d --name "${RED}-api" --network "$RED" --network-alias especies-api \
+    --network-alias salidas-service \
     -v "$TRABAJO/api.conf:/etc/nginx/nginx.conf:ro" "$NGINX_IMAGE" >/dev/null
 
 # Peticiones desde un contenedor en la misma red: no publica puertos en el host.
@@ -137,6 +140,11 @@ probar() {
         -X POST -d '{}' -H 'Authorization: Bearer valido' "$gw/api/v1/avistamientos/5/identificaciones"
     esperar 401 "" "rutas no públicas siguen exigiendo sesión" \
         "$gw/api/v1/curaduria/usuarios"
+
+    esperar 200 "$anonimo" "GET clima sin token llega a salidas-service" \
+        "$gw/api/v1/clima?lat=-42.48&lng=-73.76"
+    esperar 405 "" "el clima es solo lectura" \
+        -X POST -d '{}' "$gw/api/v1/clima"
 
     # El ConfigMap de K8s no sirve estáticos (no hay portal ni panel ahí).
     [[ "$sirve_estaticos" == "si" ]] || return 0

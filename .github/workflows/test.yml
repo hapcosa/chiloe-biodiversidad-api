@@ -174,3 +174,32 @@ jobs:
           go mod tidy
           go test ./...
           go build -o auth-service ./cmd/main.go
+
+  # Salidas Service (Go): clima. Los tests no salen a internet (MET Norway se
+  # simula con httptest y una respuesta real guardada en testdata/).
+  test-salidas-service:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: services/salidas-service
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: services/salidas-service/go.mod
+          cache-dependency-path: services/salidas-service/go.sum
+
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test -race ./...
+
+      - name: Build
+        run: go build -o /dev/null ./cmd

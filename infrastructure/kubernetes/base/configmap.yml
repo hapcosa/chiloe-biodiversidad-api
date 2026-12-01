@@ -18,4 +18,6 @@ data:
   S3_FORCE_PATH_STYLE: "true"
   S3_PRESIGN_EXPIRES_SECONDS: "900"
   LOG_LEVEL: "info"
+  # MET Norway exige nombre de la app y una URL de contacto (salidas-service).
+  MET_USER_AGENT: "chiloe-biodiversidad/0.1 +https://github.com/hapcosa/chiloe-biodiversidad-api"
   ENVIRONMENT: "kubernetes"

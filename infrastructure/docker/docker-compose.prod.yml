@@ -211,7 +211,7 @@ services:
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
       - OAUTH_REDIRECT_URL=${PUBLIC_API_URL:-https://api.piedrasdelrayadito.cl}/api/v1/auth/callback
-    # Es el único servicio que necesita salir a internet: valida el idToken de
+    # Sale a internet (junto con salidas-service): valida el idToken de
     # Google contra `oauth2.googleapis.com`. Docker copia el resolv.conf del
     # host al crear el contenedor y no lo vuelve a mirar, así que si el
     # contenedor arranca antes de que NetworkManager termine (típico tras un
@@ -237,6 +237,31 @@ services:
       retries: 3
       start_period: 20s
 
+  salidas-service:
+    # Clima para las salidas (ADR #33). Sin base de datos: solo Redis de caché.
+    build:
+      context: ../../services/salidas-service
+    image: chiloe/salidas-service:prod
+    container_name: chiloe-salidas
+    environment:
+      - API_PORT=8082
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      # MET Norway bloquea peticiones sin nombre de app y contacto.
+      - MET_USER_AGENT=${MET_USER_AGENT:-chiloe-biodiversidad/0.1 +https://github.com/hapcosa/chiloe-biodiversidad-api}
+    # Sale a internet (api.met.no): mismos resolutores fijos que auth-service,
+    # por el mismo motivo.
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - chiloe-prod-network
+    restart: unless-stopped
+    mem_limit: 64m
+
   gateway:
     # Nginx + el panel de curaduría compilado dentro de la misma imagen.
     build:
@@ -254,6 +279,8 @@ services:
       especies-api:
         condition: service_healthy
       auth-service:
+        condition: service_healthy
+      salidas-service:
         condition: service_healthy
     networks:
       - chiloe-prod-network
