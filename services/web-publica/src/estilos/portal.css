@@ -2801,3 +2801,95 @@
   width: 10px;
   height: 10px;
 }
+
+/* --------------------------------------------------------------------------
+   Páginas legales: privacidad y eliminación de cuenta
+-------------------------------------------------------------------------- */
+
+.pie__abajo a {
+  color: rgba(255, 255, 255, 0.62);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal {
+  background: var(--bg);
+}
+
+.legal__interior {
+  max-width: 760px;
+  padding: 64px 0 96px;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.legal h1 {
+  margin: 18px 0 28px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(38px, 6vw, 60px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.legal h2 {
+  margin: 44px 0 12px;
+  color: var(--forest);
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.legal h3 {
+  margin: 24px 0 6px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.legal p,
+.legal ul,
+.legal ol {
+  margin: 0 0 14px;
+}
+
+.legal ul,
+.legal ol {
+  padding-left: 22px;
+}
+
+.legal ul {
+  list-style: disc;
+}
+
+.legal ol {
+  list-style: decimal;
+}
+
+.legal li::marker {
+  color: var(--moss);
+}
+
+.legal li {
+  margin-bottom: 8px;
+}
+
+.legal a {
+  color: var(--forest-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal__vigencia {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .legal__interior {
+    padding: 40px 0 64px;
+    font-size: 15px;
+  }
+}
