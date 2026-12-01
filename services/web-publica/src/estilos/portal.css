@@ -2893,3 +2893,489 @@
     font-size: 15px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Clima para la salida (icono en la cabecera + hoja)
+-------------------------------------------------------------------------- */
+
+.clima-chip {
+  display: inline-flex;
+  height: 42px;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 15px 0 11px;
+  background: rgba(255, 255, 255, 0.5);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.clima-chip svg {
+  width: 22px;
+  height: 22px;
+  color: var(--gold-deep);
+}
+
+.clima-chip:hover {
+  border-color: var(--forest-3);
+}
+
+.clima-chip--claro {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  backdrop-filter: blur(8px);
+}
+
+.clima-chip--claro svg {
+  color: var(--gold);
+}
+
+.clima-chip--claro:hover {
+  border-color: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hoja-clima {
+  width: min(460px, 100%);
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0 0 0 auto;
+  border: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+}
+
+.hoja-clima[open] {
+  animation: hoja-clima-lateral 0.28s ease;
+}
+
+.hoja-clima::backdrop {
+  background: rgba(8, 25, 19, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+@keyframes hoja-clima-lateral {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+
+@keyframes hoja-clima-subir {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+.hoja-clima__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 26px 28px 30px;
+}
+
+.hoja-clima__cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hoja-clima__lugar {
+  gap: 6px;
+  margin: 0 0 6px;
+}
+
+.hoja-clima__lugar svg {
+  width: 14px;
+  height: 14px;
+}
+
+.hoja-clima h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.hoja-clima__cerrar {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.hoja-clima__cerrar svg {
+  width: 18px;
+  height: 18px;
+}
+
+.hoja-clima__aviso {
+  margin: 0;
+  border-left: 3px solid var(--terracotta);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 12px 14px;
+  background: rgba(194, 100, 67, 0.1);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.hoja-clima__ahora {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  background: var(--forest);
+  color: #f8f3e8;
+}
+
+.hoja-clima__ahora > svg {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  color: var(--gold);
+}
+
+.hoja-clima__ahora div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hoja-clima__ahora strong {
+  font-family: var(--serif);
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.hoja-clima__ahora span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  color: rgba(248, 243, 232, 0.78);
+  font-size: 14px;
+}
+
+.hoja-clima__ahora span svg {
+  width: 16px;
+  height: 16px;
+}
+
+.hoja-clima__gps {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: transparent;
+  color: var(--forest-3);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.hoja-clima__gps:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.hoja-clima__gps svg {
+  width: 17px;
+  height: 17px;
+}
+
+.hoja-clima__nota {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.dia-clima {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px solid var(--line-soft);
+  padding-top: 18px;
+}
+
+.dia-clima__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+
+.dia-clima h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.dia-clima__sol {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dia-clima__sol > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dia-clima__sol svg {
+  width: 17px;
+  height: 17px;
+  color: var(--gold-deep);
+}
+
+.veredicto {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-radius: var(--radius-sm);
+  padding: 13px 15px;
+  background: rgba(29, 90, 70, 0.08);
+}
+
+.veredicto--amarillo {
+  background: rgba(226, 178, 91, 0.18);
+}
+
+.veredicto--rojo {
+  background: rgba(194, 100, 67, 0.13);
+}
+
+.veredicto div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.veredicto strong {
+  font-size: 15px;
+}
+
+.veredicto__motivos {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.veredicto__punto {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex: none;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--forest-3);
+}
+
+.veredicto--amarillo .veredicto__punto,
+.veredicto__punto--amarillo {
+  background: var(--gold-deep);
+}
+
+.veredicto--rojo .veredicto__punto,
+.veredicto__punto--rojo {
+  background: var(--terracotta);
+}
+
+.veredicto__punto--verde {
+  background: var(--forest-3);
+}
+
+.bloques-clima {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bloque-clima {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.bloque-clima__franja {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bloque-clima__franja span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.bloque-clima__icono {
+  width: 30px;
+  height: 30px;
+  color: var(--forest-3);
+}
+
+.bloque-clima__temp {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 18px;
+}
+
+.bloque-clima__datos {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  list-style: none;
+}
+
+.bloque-clima__datos li {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.bloque-clima__datos svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: var(--muted);
+}
+
+.hoja-clima__reglas {
+  border-top: 1px solid var(--line-soft);
+  padding-top: 16px;
+  font-size: 14px;
+}
+
+.hoja-clima__reglas summary {
+  color: var(--forest-3);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.hoja-clima__reglas > p {
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.hoja-clima__reglas ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.hoja-clima__reglas li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.hoja-clima__reglas .veredicto__punto {
+  margin-top: 3px;
+}
+
+.hoja-clima__pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  border-top: 1px solid var(--line-soft);
+  padding-top: 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.hoja-clima__pie a {
+  color: var(--forest-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 940px) {
+  .cabecera__fila .clima-chip {
+    margin-left: auto;
+  }
+
+  .clima-chip + .cabecera__cta {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .hoja-clima {
+    width: 100%;
+    height: auto;
+    max-height: 90dvh;
+    margin: auto 0 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .hoja-clima[open] {
+    animation-name: hoja-clima-subir;
+  }
+
+  .hoja-clima__panel {
+    padding: 22px 16px 26px;
+  }
+
+  .bloque-clima {
+    padding: 10px 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hoja-clima[open] {
+    animation: none;
+  }
+}

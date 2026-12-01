@@ -118,7 +118,7 @@ export function Inicio() {
           />
         )}
         <div className="hero__sombra" aria-hidden="true" />
-        <Cabecera sobreHero />
+        <Cabecera sobreHero clima />
 
         <div className="contenedor hero__contenido">
           <p className="ceja ceja--clara">
