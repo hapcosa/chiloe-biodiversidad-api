@@ -136,8 +136,15 @@ tocarlo se abre una hoja con:
 - APK: el último clima consultado queda en SQLite (offline-first); sin red muestra
   el último con su antigüedad bien visible.
 
-**PRs**: `feat(salidas): servicio base + clima` · `feat(salidas): mareas` ·
+**PRs**: `feat(salidas): servicio base + clima` ✅ (ADR #33) · `feat(salidas): mareas` ·
 `feat(web-publica): widget de clima` · `feat(mobile): widget de clima`.
+
+**Hallazgo del PR base**: para Chiloé, MET Norway **no publica ráfagas ni
+probabilidad de lluvia** (solo existen en su región nórdica). El servicio los
+devuelve `null` y el veredicto se decide con lluvia acumulada, viento sostenido
+y tormenta. Si las ráfagas resultan importantes para las salidas en bote, se
+pueden sumar desde Open-Meteo (que sí las tiene, junto con oleaje) en el PR de
+mareas/oleaje.
 
 ### Fase 10.2 — Recetas y saberes (3–4 semanas)
 

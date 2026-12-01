@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: salidas-service
+  namespace: chiloe-flora
+  labels:
+    app: salidas-service
+    component: backend
+spec:
+  # Una réplica: la caché vive en Redis y el tráfico es bajo.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: salidas-service
+  template:
+    metadata:
+      labels:
+        app: salidas-service
+    spec:
+      containers:
+        - name: salidas-service
+          image: chiloe/salidas-service:latest  # Cambiar por tu imagen
+          ports:
+            - containerPort: 8082
+              name: http
+          env:
+            - name: MET_USER_AGENT
+              valueFrom:
+                configMapKeyRef:
+                  name: flora-config
+                  key: MET_USER_AGENT
+            - name: REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: flora-config
+                  key: REDIS_HOST
+            - name: REDIS_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: flora-config
+                  key: REDIS_PORT
+          resources:
+            requests:
+              memory: "32Mi"
+              cpu: "20m"
+            limits:
+              memory: "64Mi"
+              cpu: "100m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8082
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8082
+            initialDelaySeconds: 2
+            periodSeconds: 10

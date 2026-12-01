@@ -222,6 +222,26 @@ services:
       retries: 3
       start_period: 30s
 
+  salidas-service:
+    # Clima para las salidas (ADR #33). Sin hot reload: se reconstruye con
+    # `docker compose up -d --build salidas-service`.
+    build:
+      context: ../../services/salidas-service
+    container_name: chiloe-salidas-dev
+    ports:
+      - "8082:8082"
+    environment:
+      - API_PORT=8082
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - MET_USER_AGENT=${MET_USER_AGENT:-chiloe-biodiversidad/0.1 +https://github.com/hapcosa/chiloe-biodiversidad-api}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - chiloe-dev-network
+    restart: unless-stopped
+
   # API Gateway (Nginx) - CONFIGURACIÓN CORREGIDA
   gateway:
     # Nginx + el panel de curaduría compilado dentro de la misma imagen.
@@ -244,6 +264,8 @@ services:
       especies-api:
         condition: service_healthy
       auth-service:
+        condition: service_healthy
+      salidas-service:
         condition: service_healthy
     networks:
       - chiloe-dev-network

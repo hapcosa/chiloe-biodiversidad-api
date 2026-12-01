@@ -26,6 +26,9 @@ data:
         upstream especies_api {
             server especies-api:9080;
         }
+        upstream salidas_service {
+            server salidas-service:8082;
+        }
         server {
             listen 80;
             location /api/v1/auth/ {
@@ -62,6 +65,14 @@ data:
                 proxy_set_header X-User-Id $auth_user_id;
                 proxy_set_header X-User-Role $auth_user_role;
                 proxy_pass http://especies_api;
+            }
+
+            # Clima (ADR #33): público y solo lectura.
+            location /api/v1/clima {
+                if ($request_method !~ ^(GET|HEAD)$) {
+                    return 405;
+                }
+                proxy_pass http://salidas_service;
             }
 
             location /api/v1/ {
