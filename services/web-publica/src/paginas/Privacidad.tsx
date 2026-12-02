@@ -53,6 +53,16 @@ export function Privacidad() {
         y, si postulas a curador, tu postulación.
       </p>
 
+      <h3>El clima en el portal</h3>
+      <p>
+        El portal muestra el pronóstico de Castro. Solo si tocas «Usar mi ubicación» (o ya
+        diste ese permiso antes) tu navegador lee tu ubicación, la redondea a alrededor
+        de un kilómetro y la envía a nuestro servidor, que la lleva a una cuadrícula de
+        unos cinco kilómetros antes de consultar a MET Norway. MET Norway nunca recibe tu
+        ubicación. No la asociamos a ninguna cuenta; como cualquier visita, la consulta
+        redondeada queda en los registros técnicos del servidor.
+      </p>
+
       <h3>Lo que no recogemos</h3>
       <p>
         No leemos tus contactos, tus otras fotos ni tus archivos. No seguimos tu ubicación

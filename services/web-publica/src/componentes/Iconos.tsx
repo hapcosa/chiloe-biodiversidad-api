@@ -1,5 +1,6 @@
 import type { SVGProps } from 'react';
 import type { Reino } from '../api/tipos';
+import type { TipoIconoClima } from '../datos/clima';
 
 type Props = SVGProps<SVGSVGElement>;
 
@@ -246,4 +247,146 @@ export function IconoReino({ reino, ...props }: Props & { reino: Reino }) {
     case 'monera':
       return <BacteriaIcono {...props} />;
   }
+}
+
+// Clima: piezas que se combinan (sol, luna, nube y lo que cae) para que los
+// once estados compartan trazo y proporciones.
+
+const NUBE = 'M7 18h10a4 4 0 0 0 .6-7.96A5.5 5.5 0 0 0 7.1 9.1 4.5 4.5 0 0 0 7 18Z';
+const NUBE_ALTA = 'M7 14h10a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 7.6 6.2 4 4 0 0 0 7 14Z';
+
+function Sol({ cx = 12, cy = 12, r = 4 }: { cx?: number; cy?: number; r?: number }) {
+  const rayos = [0, 45, 90, 135, 180, 225, 270, 315].map((grados) => {
+    const a = (grados * Math.PI) / 180;
+    const x1 = cx + Math.cos(a) * (r + 2.2);
+    const y1 = cy + Math.sin(a) * (r + 2.2);
+    const x2 = cx + Math.cos(a) * (r + 4);
+    const y2 = cy + Math.sin(a) * (r + 4);
+    return `M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}`;
+  });
+  return (
+    <>
+      <circle cx={cx} cy={cy} r={r} />
+      <path d={rayos.join('')} />
+    </>
+  );
+}
+
+export function IconoClima({ tipo, ...props }: Props & { tipo: TipoIconoClima }) {
+  switch (tipo) {
+    case 'sol':
+      return (
+        <svg {...base} {...props}>
+          <Sol />
+        </svg>
+      );
+    case 'luna':
+      return (
+        <svg {...base} {...props}>
+          <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z" />
+        </svg>
+      );
+    case 'nubes-sol':
+      return (
+        <svg {...base} {...props}>
+          <path d="M8.5 3.2v1.3M3.2 8.5h1.3M4.8 4.8l.9.9M12.2 4.8l-.9.9" />
+          <path d="M5.6 11a3 3 0 1 1 5.4-2.6" />
+          <path d={NUBE} />
+        </svg>
+      );
+    case 'nubes-luna':
+      return (
+        <svg {...base} {...props}>
+          <path d="M11 6.2A4.5 4.5 0 0 1 5.3 11.6 4.5 4.5 0 1 1 11 6.2Z" />
+          <path d={NUBE} />
+        </svg>
+      );
+    case 'nubes':
+      return (
+        <svg {...base} {...props}>
+          <path d={NUBE} />
+        </svg>
+      );
+    case 'niebla':
+      return (
+        <svg {...base} {...props}>
+          <path d={NUBE_ALTA} />
+          <path d="M4 17.5h16M6 21h12" />
+        </svg>
+      );
+    case 'chubascos':
+      return (
+        <svg {...base} {...props}>
+          <path d="M6.2 3.6v1M2.6 7.2h1M3.7 4.7l.7.7" />
+          <path d="M4.4 9.6a2.6 2.6 0 0 1 4-2.8" />
+          <path d={NUBE_ALTA} />
+          <path d="M9 17l-1 2.5M14 17l-1 2.5" />
+        </svg>
+      );
+    case 'lluvia':
+      return (
+        <svg {...base} {...props}>
+          <path d={NUBE_ALTA} />
+          <path d="M8 17l-1.2 3M12 17l-1.2 3M16 17l-1.2 3" />
+        </svg>
+      );
+    case 'aguanieve':
+      return (
+        <svg {...base} {...props}>
+          <path d={NUBE_ALTA} />
+          <path d="M8.5 17l-1.2 3M15.5 17l-1.2 3" />
+          <circle cx="12" cy="19" r="0.9" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case 'nieve':
+      return (
+        <svg {...base} {...props}>
+          <path d={NUBE_ALTA} />
+          <path d="M8 17v4M6.3 18l3.4 2M6.3 20l3.4-2M16 17v4M14.3 18l3.4 2M14.3 20l3.4-2" />
+        </svg>
+      );
+    case 'tormenta':
+      return (
+        <svg {...base} {...props}>
+          <path d={NUBE_ALTA} />
+          <path d="m12.5 14-2.5 4h3.5l-2 4" />
+        </svg>
+      );
+  }
+}
+
+export function AmanecerIcono(props: Props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M7.5 17a4.5 4.5 0 0 1 9 0M3 17h2M19 17h2M12 7v3M5.6 10.6l1.4 1.4M18.4 10.6 17 12M3 21h18" />
+      <path d="m9.5 5 2.5-2.5L14.5 5" />
+    </svg>
+  );
+}
+
+export function AtardecerIcono(props: Props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M7.5 17a4.5 4.5 0 0 1 9 0M3 17h2M19 17h2M12 7v3M5.6 10.6l1.4 1.4M18.4 10.6 17 12M3 21h18" />
+      <path d="m9.5 4.5 2.5 2.5 2.5-2.5" />
+    </svg>
+  );
+}
+
+export function VientoIcono(props: Props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h7" />
+    </svg>
+  );
+}
+
+export function UbicacionIcono(props: Props) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="3.5" />
+      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+      <circle cx="12" cy="12" r="7.5" />
+    </svg>
+  );
 }

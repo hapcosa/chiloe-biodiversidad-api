@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useGuardados } from '../contexto/Guardados';
 import { CerrarIcono, FlechaIcono, HojaIcono, MenuIcono } from './Iconos';
+import { WidgetClima } from './WidgetClima';
 
 export function Marca({ claro = false }: { claro?: boolean }) {
   return (
@@ -23,7 +24,7 @@ const enlaces = [
   { a: '/guardados', texto: 'Guardados' },
 ];
 
-export function Cabecera({ sobreHero = false }: { sobreHero?: boolean }) {
+export function Cabecera({ sobreHero = false, clima = false }: { sobreHero?: boolean; clima?: boolean }) {
   const [abierta, setAbierta] = useState(false);
   const { pathname } = useLocation();
   const { guardadas } = useGuardados();
@@ -51,6 +52,8 @@ export function Cabecera({ sobreHero = false }: { sobreHero?: boolean }) {
             </NavLink>
           ))}
         </nav>
+
+        {clima && <WidgetClima claro={sobreHero} />}
 
         <Link to="/especies" className={`btn ${sobreHero ? 'btn--contorno' : 'btn--oscuro'} btn--pequeno cabecera__cta`}>
           Explorar <FlechaIcono />

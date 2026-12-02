@@ -1,4 +1,4 @@
-import type { Avistamiento, Especie, Paginacion, RespuestaLista } from './tipos';
+import type { Avistamiento, Clima, Especie, Paginacion, RespuestaLista } from './tipos';
 
 // Mismo origen: el portal se sirve desde el gateway (y desde el proxy de Vite
 // en desarrollo).
@@ -157,4 +157,21 @@ export async function obtenerAvistamiento(
   return normalizarAvistamiento(
     await pedir<Avistamiento>(`/api/v1/avistamientos/${id}`, signal),
   );
+}
+
+export async function obtenerClima(
+  lat: number,
+  lng: number,
+  signal?: AbortSignal,
+): Promise<Clima> {
+  const clima = await pedir<Clima>(`/api/v1/clima${query({ lat, lng })}`, signal);
+  return {
+    ...clima,
+    dias: (clima.dias ?? []).map((dia) => ({
+      ...dia,
+      veredicto: { ...dia.veredicto, motivos: dia.veredicto?.motivos ?? [] },
+      bloques: dia.bloques ?? [],
+    })),
+    reglas: clima.reglas ?? [],
+  };
 }

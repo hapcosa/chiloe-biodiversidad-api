@@ -74,3 +74,40 @@ export interface RespuestaLista<T> {
   pagination?: Paginacion;
   message?: string;
 }
+
+// Contrato de salidas-service: GET /api/v1/clima (ver
+// services/salidas-service/README.md).
+
+export type NivelVeredicto = 'verde' | 'amarillo' | 'rojo';
+export type FranjaClima = 'manana' | 'tarde' | 'noche';
+
+export interface BloqueClima {
+  franja: FranjaClima;
+  desde: string;
+  hasta: string;
+  temp_min_c: number;
+  temp_max_c: number;
+  lluvia_mm: number;
+  // Nulos en Chiloé: MET Norway solo los publica para la región nórdica.
+  prob_lluvia: number | null;
+  viento_kmh: number;
+  rafagas_kmh: number | null;
+  estado: string;
+  simbolo: string;
+}
+
+export interface DiaClima {
+  fecha: string;
+  veredicto: { nivel: NivelVeredicto; texto: string; motivos: string[] };
+  bloques: BloqueClima[];
+}
+
+export interface Clima {
+  ubicacion: { lat: number; lng: number };
+  actualizado: string;
+  desactualizado: boolean;
+  ahora: { instante?: string; temp_c: number; viento_kmh: number; estado: string; simbolo: string };
+  dias: DiaClima[];
+  reglas: { nivel: NivelVeredicto; condicion: string }[];
+  fuente: { nombre: string; licencia: string; url: string };
+}
