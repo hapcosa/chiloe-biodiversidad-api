@@ -1,4 +1,4 @@
-import type { Avistamiento, Clima, Especie, Paginacion, RespuestaLista } from './tipos';
+import type { Avistamiento, Clima, Especie, Mareas, Paginacion, RespuestaLista } from './tipos';
 
 // Mismo origen: el portal se sirve desde el gateway (y desde el proxy de Vite
 // en desarrollo).
@@ -174,4 +174,13 @@ export async function obtenerClima(
     })),
     reglas: clima.reglas ?? [],
   };
+}
+
+export async function obtenerMareas(
+  lat: number,
+  lng: number,
+  signal?: AbortSignal,
+): Promise<Mareas> {
+  const mareas = await pedir<Mareas>(`/api/v1/mareas${query({ lat, lng })}`, signal);
+  return { ...mareas, eventos: mareas.eventos ?? [] };
 }

@@ -13,7 +13,8 @@ de curaduría sigue bajo `/curaduria/`.
 - Encuentros de la comunidad (solo aprobados y públicos, con la ubicación de
   especies amenazadas difuminada por el servidor) y su ficha.
 - Icono de clima en la cabecera del inicio: estado y temperatura; al tocarlo
-  abre una hoja con el veredicto para salir (ver «Clima» más abajo).
+  abre una hoja con el veredicto para salir y las mareas (ver «Clima y
+  mareas» más abajo).
 - Guardados en `localStorage`: no hay cuentas ni sesión en el portal.
 - Sin formularios de escritura: publicar sigue siendo tarea del panel y la app.
 - `/privacidad` y `/eliminar-cuenta`: política de privacidad y cómo pedir el
@@ -28,7 +29,7 @@ CC BY-SA (ADR #28). Una ficha sin fotos muestra el degradado de su reino: no
 hay imágenes de relleno sin atribución. La lógica de créditos es la misma que
 la de la app (`mobile/src/utils/creditos.ts`).
 
-## Clima
+## Clima y mareas
 
 Consume `GET /api/v1/clima` de `salidas-service` (ADR #33, contrato en
 [su README](../salidas-service/README.md)). La hoja muestra el veredicto con
@@ -44,6 +45,13 @@ dato con aviso si viene desactualizado y la atribución de MET Norway
 - Ráfagas y probabilidad de lluvia llegan `null` en Chiloé y simplemente no se
   muestran.
 - Si el servicio no responde (`503`), el icono no aparece.
+
+Las mareas vienen de `GET /api/v1/mareas` (ADR #34), con el mismo punto que el
+clima: la hoja muestra si la marea sube o baja y la próxima pleamar o bajamar
+del puerto más cercano, las mareas de cada día bajo sus franjas, y en el pie la
+cita al SHOA con su aviso (predicción astronómica, no sirve para navegar). La
+lógica está en `src/datos/mareas.ts`. Si el endpoint falla (puerto lejos, tabla
+sin cargar), la hoja se muestra igual, sin mareas.
 
 ## Desarrollo
 

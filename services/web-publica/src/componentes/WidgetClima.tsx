@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ApiError, obtenerClima } from '../api/cliente';
-import type { BloqueClima, Clima, DiaClima } from '../api/tipos';
+import { ApiError, obtenerClima, obtenerMareas } from '../api/cliente';
+import type { BloqueClima, Clima, DiaClima, EventoMarea, Mareas } from '../api/tipos';
 import {
   CASTRO,
   FRANJAS,
@@ -18,14 +18,18 @@ import {
   viento,
 } from '../datos/clima';
 import { enlaceSeguro } from '../datos/fotos';
+import { TIPOS_MAREA, altura, distancia, estadoMarea, mareasDelDia } from '../datos/mareas';
 import { esDeNoche, solDelDia } from '../util/sol';
 import {
   AmanecerIcono,
   AtardecerIcono,
+  BajaIcono,
   CerrarIcono,
   GotaIcono,
   IconoClima,
+  OlaIcono,
   PinIcono,
+  SubeIcono,
   UbicacionIcono,
   VientoIcono,
 } from './Iconos';
@@ -78,6 +82,7 @@ export function WidgetClima({ claro = false }: { claro?: boolean }) {
   // clima de Castro y cambiarlo un instante después.
   const [punto, setPunto] = useState<Punto | null>(null);
   const [clima, setClima] = useState<Clima | null>(null);
+  const [mareas, setMareas] = useState<Mareas | null>(null);
   const [nota, setNota] = useState<string | null>(null);
   const [buscando, setBuscando] = useState(false);
   const [abierta, setAbierta] = useState(false);
@@ -126,6 +131,19 @@ export function WidgetClima({ claro = false }: { claro?: boolean }) {
             : 'No pudimos consultar el clima de tu zona. Mostramos el de Castro.',
         );
         setPunto(PUNTO_CASTRO);
+      });
+    return () => control.abort();
+  }, [punto]);
+
+  // Las mareas son un extra: si no hay tabla cargada o el puerto queda lejos,
+  // la hoja simplemente no las muestra.
+  useEffect(() => {
+    if (!punto) return;
+    const control = new AbortController();
+    obtenerMareas(punto.lat, punto.lng, control.signal)
+      .then(setMareas)
+      .catch(() => {
+        if (!control.signal.aborted) setMareas(null);
       });
     return () => control.abort();
   }, [punto]);
@@ -225,8 +243,16 @@ export function WidgetClima({ claro = false }: { claro?: boolean }) {
           )}
           {nota && <p className="hoja-clima__nota">{nota}</p>}
 
+          {mareas && <MareaAhora mareas={mareas} ahora={ahora} />}
+
           {clima.dias.map((dia) => (
-            <DiaDeClima key={dia.fecha} dia={dia} clima={clima} ahora={ahora} />
+            <DiaDeClima
+              key={dia.fecha}
+              dia={dia}
+              clima={clima}
+              ahora={ahora}
+              mareas={mareas ? mareasDelDia(mareas.eventos, dia.fecha) : []}
+            />
           ))}
 
           <Reglas clima={clima} />
@@ -244,6 +270,19 @@ export function WidgetClima({ claro = false }: { claro?: boolean }) {
               )}{' '}
               ({clima.fuente.licencia})
             </span>
+            {mareas && (
+              <span>
+                Mareas del{' '}
+                {enlaceSeguro(mareas.fuente.url) ? (
+                  <a href={enlaceSeguro(mareas.fuente.url)!} target="_blank" rel="noreferrer" title={mareas.fuente.descripcion}>
+                    {mareas.fuente.nombre}
+                  </a>
+                ) : (
+                  mareas.fuente.nombre
+                )}
+                . {mareas.aviso}
+              </span>
+            )}
           </footer>
         </div>
       </dialog>
@@ -251,7 +290,59 @@ export function WidgetClima({ claro = false }: { claro?: boolean }) {
   );
 }
 
-function DiaDeClima({ dia, clima, ahora }: { dia: DiaClima; clima: Clima; ahora: Date }) {
+function MareaAhora({ mareas, ahora }: { mareas: Mareas; ahora: Date }) {
+  const { tendencia, proxima } = estadoMarea(mareas.eventos, ahora);
+  if (!tendencia && !proxima) return null;
+  const lejos = distancia(mareas.distancia_km);
+
+  return (
+    <section className="marea-ahora" aria-label="Marea">
+      <OlaIcono />
+      <div>
+        <strong>{tendencia ? `Marea ${tendencia}` : 'Marea'}</strong>
+        {proxima && (
+          <span>
+            {TIPOS_MAREA[proxima.tipo] ?? proxima.tipo} a las {hora(proxima.instante)} ({altura(proxima.altura_m)})
+          </span>
+        )}
+        <span className="marea-ahora__puerto">
+          Puerto de {mareas.puerto.nombre}
+          {lejos && `, ${lejos}`}
+        </span>
+      </div>
+    </section>
+  );
+}
+
+function MareasDelDia({ eventos }: { eventos: EventoMarea[] }) {
+  return (
+    <div className="mareas-dia">
+      <h4>Mareas</h4>
+      <ul>
+        {eventos.map((evento) => (
+          <li key={evento.instante}>
+            {evento.tipo === 'pleamar' ? <SubeIcono /> : <BajaIcono />}
+            <span>{TIPOS_MAREA[evento.tipo] ?? evento.tipo}</span>
+            <time dateTime={evento.instante}>{hora(evento.instante)}</time>
+            <span className="mareas-dia__altura">{altura(evento.altura_m)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function DiaDeClima({
+  dia,
+  clima,
+  ahora,
+  mareas,
+}: {
+  dia: DiaClima;
+  clima: Clima;
+  ahora: Date;
+  mareas: EventoMarea[];
+}) {
   const sol = solDelDia(dia.fecha, clima.ubicacion.lat, clima.ubicacion.lng);
   const { nivel, texto, motivos } = dia.veredicto;
 
@@ -287,6 +378,8 @@ function DiaDeClima({ dia, clima, ahora }: { dia: DiaClima; clima: Clima; ahora:
           <Bloque key={bloque.franja} bloque={bloque} />
         ))}
       </ol>
+
+      {mareas.length > 0 && <MareasDelDia eventos={mareas} />}
     </section>
   );
 }
