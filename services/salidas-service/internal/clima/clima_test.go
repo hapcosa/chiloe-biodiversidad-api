@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"salidas-service/internal/area"
 )
 
 func f(v float64) *float64 { return &v }
@@ -29,7 +31,7 @@ func TestCeldaDe(t *testing.T) {
 	}
 
 	for _, punto := range [][2]float64{{-33.45, -70.66}, {-42.5, -80}, {-45, -73.7}} {
-		if _, err := CeldaDe(punto[0], punto[1]); !errors.Is(err, ErrFueraDeArea) {
+		if _, err := CeldaDe(punto[0], punto[1]); !errors.Is(err, area.ErrFueraDeArea) {
 			t.Errorf("%v debería estar fuera del área", punto)
 		}
 	}

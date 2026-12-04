@@ -13,11 +13,17 @@ import (
 	"salidas-service/internal/api"
 	"salidas-service/internal/clima"
 	"salidas-service/internal/config"
+	"salidas-service/internal/mareas"
 
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "importar-mareas" {
+		os.Exit(importarMareas(os.Args[2:]))
+	}
+
 	cfg, err := config.Load()
 	if err != nil {
 		log.Fatal(err)
@@ -28,11 +34,20 @@ func main() {
 	redisClient := redis.NewClient(&redis.Options{Addr: cfg.RedisAddr, Password: cfg.RedisPassword})
 	defer redisClient.Close()
 
-	servicio := clima.NewServicio(clima.NewMetNorway(cfg.MetUserAgent), clima.NewCacheRedis(redisClient))
+	// pgxpool no conecta hasta la primera consulta: si Postgres no está, el
+	// clima sigue respondiendo y las mareas dan 503.
+	pool, err := pgxpool.New(context.Background(), cfg.DatabaseURL)
+	if err != nil {
+		log.Fatalf("database config: %v", err)
+	}
+	defer pool.Close()
+
+	servicioClima := clima.NewServicio(clima.NewMetNorway(cfg.MetUserAgent), clima.NewCacheRedis(redisClient))
+	servicioMareas := mareas.NewServicio(mareas.NewPostgres(pool))
 
 	server := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           api.Rutas(servicio),
+		Handler:           api.Rutas(servicioClima, servicioMareas),
 		ReadHeaderTimeout: 5 * time.Second,
 		WriteTimeout:      30 * time.Second,
 	}

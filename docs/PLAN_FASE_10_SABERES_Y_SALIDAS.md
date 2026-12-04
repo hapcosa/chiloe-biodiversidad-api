@@ -136,8 +136,13 @@ tocarlo se abre una hoja con:
 - APK: el último clima consultado queda en SQLite (offline-first); sin red muestra
   el último con su antigüedad bien visible.
 
-**PRs**: `feat(salidas): servicio base + clima` ✅ (ADR #33) · `feat(salidas): mareas` ·
-`feat(web-publica): widget de clima` · `feat(mobile): widget de clima`.
+**PRs**: `feat(salidas): servicio base + clima` ✅ (ADR #33) · `feat(web-publica): widget de clima` ✅ ·
+`feat(salidas): mareas` ✅ (ADR #34) · `feat(web-publica): mareas en el widget` · `feat(mobile): widget de clima`.
+
+**Mareas, cómo quedó** (ADR #34): el SHOA no tiene API y su página rechaza
+clientes automatizados, así que la tabla anual (Pub. 3009) se pasa a CSV y se
+carga con `salidas-service importar-mareas`. Puertos patrón cargables: Puerto
+Montt, Ancud, Castro y Quellón. Hay que recargarla cada año.
 
 **Hallazgo del PR base**: para Chiloé, MET Norway **no publica ráfagas ni
 probabilidad de lluvia** (solo existen en su región nórdica). El servicio los
@@ -374,7 +379,7 @@ en el panel con validación de licencia.
 
 | Opción | Estado | Comentario |
 |--------|--------|------------|
-| **Tablas de marea del SHOA** (publicación anual oficial, incluye puertos de Chiloé) | **No hay API pública**; se publican como documento anual; datos por solicitud a CENDHOC | Recomendado: cargar una vez al año Ancud, Castro, Quellón y otros puertos a `mareas_prediccion`, **previa confirmación de licencia/permiso** con el SHOA |
+| **Tablas de marea del SHOA** (publicación anual oficial, incluye puertos de Chiloé) | **No hay API pública**; se publican como documento anual (Pub. 3009, a la venta en tienda.shoa.cl); datos para fines científicos por solicitud a CENDHOC (cendhoc@shoa.cl). La página web responde 403 a clientes automatizados | **Elegida (2026-12-04, ADR #34)**: el proyecto es sin fines de lucro y se cita al SHOA. Se carga una vez al año a `salidas.mareas_prediccion` |
 | Predicción armónica propia (modelos globales como FES/TPXO) | Factible técnicamente | Poco precisa en el mar interior de Chiloé y con licencias académicas; no recomendado |
 | APIs comerciales de mareas | De pago | Plan B si el SHOA no autoriza |
 
@@ -400,7 +405,7 @@ eventos naturales calculados.
 ### 4.4 Pendiente de verificar (no lo pude confirmar)
 
 - Cómo obtener token de la DMC.
-- Licencia y forma de acceso a las tablas del SHOA para republicar.
+- ~~Licencia y forma de acceso a las tablas del SHOA para republicar.~~ Resuelto: se usan citando la fuente (ADR #34).
 - Si Chile Cultura expone algún endpoint JSON o feed.
 - Licencia de BioCLIP y rendimiento real de Qwen3Guard-0.6B en español (benchmark
   propio con textos chilotes).

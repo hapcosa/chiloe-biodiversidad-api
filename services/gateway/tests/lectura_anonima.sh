@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests de las rutas públicas del gateway: lectura sin sesión (ADR #29), el
-# portal servido en la raíz (ADR #32) y el clima de salidas-service (ADR #33).
+# portal servido en la raíz (ADR #32) y el clima y las mareas de salidas-service (ADR #33, #34).
 #
 # Levanta nginx con la configuración real (dev, prod y el ConfigMap de K8s)
 # delante de dos dobles: un auth-service que acepta solo "Bearer valido" y un
@@ -145,6 +145,10 @@ probar() {
         "$gw/api/v1/clima?lat=-42.48&lng=-73.76"
     esperar 405 "" "el clima es solo lectura" \
         -X POST -d '{}' "$gw/api/v1/clima"
+    esperar 200 "$anonimo" "GET mareas sin token llega a salidas-service" \
+        "$gw/api/v1/mareas?lat=-42.48&lng=-73.76"
+    esperar 405 "" "las mareas son solo lectura" \
+        -X DELETE "$gw/api/v1/mareas"
 
     # El ConfigMap de K8s no sirve estáticos (no hay portal ni panel ahí).
     [[ "$sirve_estaticos" == "si" ]] || return 0
