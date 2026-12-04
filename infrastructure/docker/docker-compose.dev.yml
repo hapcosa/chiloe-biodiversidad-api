@@ -222,8 +222,30 @@ services:
       retries: 3
       start_period: 30s
 
+  # Aplica services/salidas-service/migrations/*.sql (schema `salidas`) y
+  # termina; salidas-service lo espera con service_completed_successfully.
+  salidas-service-migrate:
+    image: postgres:15
+    container_name: chiloe-salidas-migrate-dev
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME_DEV:-chiloe_flora_dev}
+      - DB_USER=${DB_USER_DEV:-dev_user}
+      - DB_PASSWORD=${DB_PASSWORD_DEV:-dev_password}
+    volumes:
+      - ../../services/salidas-service/scripts:/app/scripts:ro
+      - ../../services/salidas-service/migrations:/app/migrations:ro
+    entrypoint: ["/bin/bash", "/app/scripts/migrate.sh"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - chiloe-dev-network
+    restart: "no"
+
   salidas-service:
-    # Clima para las salidas (ADR #33). Sin hot reload: se reconstruye con
+    # Clima y mareas para las salidas (ADR #33, #34). Sin hot reload: se reconstruye con
     # `docker compose up -d --build salidas-service`.
     build:
       context: ../../services/salidas-service
@@ -235,7 +257,15 @@ services:
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - MET_USER_AGENT=${MET_USER_AGENT:-chiloe-biodiversidad/0.1 +https://github.com/hapcosa/chiloe-biodiversidad-api}
+      # Mareas (ADR #34): schema `salidas` del mismo Postgres.
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME_DEV:-chiloe_flora_dev}
+      - DB_USER=${DB_USER_DEV:-dev_user}
+      - DB_PASSWORD=${DB_PASSWORD_DEV:-dev_password}
     depends_on:
+      salidas-service-migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     networks:

@@ -1,12 +1,13 @@
 # salidas-service
 
-Datos externos para planificar una salida al terreno en Chiloé: hoy, el
-**clima**; después, mareas y eventos (Fase 10 en
+Datos externos para planificar una salida al terreno en Chiloé: el
+**clima** y las **mareas**; después, eventos (Fase 10 en
 [docs/PLAN_FASE_10_SABERES_Y_SALIDAS.md](../../docs/PLAN_FASE_10_SABERES_Y_SALIDAS.md),
-ADR #33 en [docs/PLAN_MAESTRO.md](../../docs/PLAN_MAESTRO.md)).
+ADR #33 y #34 en [docs/PLAN_MAESTRO.md](../../docs/PLAN_MAESTRO.md)).
 
-Go con la biblioteca estándar (`net/http`) y Redis como caché. Puerto `8082`.
-El gateway lo expone sin sesión en `/api/v1/clima`.
+Go con la biblioteca estándar (`net/http`), Redis como caché del clima y el
+schema `salidas` de Postgres para las mareas. Puerto `8082`. El gateway lo
+expone sin sesión en `/api/v1/clima` y `/api/v1/mareas`.
 
 ## `GET /api/v1/clima?lat=&lng=`
 
@@ -56,6 +57,59 @@ Respuesta (resumida):
   listas por si se suma otra fuente.
 - Los clientes deben mostrar la atribución de `fuente` (CC BY 4.0).
 
+## `GET /api/v1/mareas?lat=&lng=`
+
+Pleamares y bajamares del **puerto patrón más cercano** (Puerto Montt, Ancud,
+Castro o Quellón), según la tabla anual del SHOA.
+
+- Trae las mareas de hoy y mañana (hora de Chile) y, si ninguna de hoy quedó
+  atrás todavía, la última de ayer: siempre viene la anterior a "ahora", para
+  saber si la marea sube o baja.
+- `422` fuera del área; `404` si el puerto más cercano está a más de 50 km;
+  `503` si la tabla de ese puerto no está cargada o ya venció.
+- `vigente_hasta` es la última marea cargada del puerto: cuando se acerca,
+  toca cargar la tabla del año siguiente.
+- Los clientes deben citar al SHOA (`fuente`) y mostrar el `aviso`.
+
+```json
+{
+  "puerto": { "id": "castro", "nombre": "Castro", "lat": -42.4833, "lng": -73.7667 },
+  "distancia_km": 1.5,
+  "eventos": [
+    { "instante": "2026-12-04T06:47:00Z", "tipo": "bajamar", "altura_m": 0.68 },
+    { "instante": "2026-12-04T13:03:00Z", "tipo": "pleamar", "altura_m": 6.1 }
+  ],
+  "vigente_hasta": "2027-12-31T23:10:00Z",
+  "fuente": { "nombre": "SHOA", "descripcion": "Tablas de Marea de la Costa de Chile (Pub. SHOA 3009), …", "url": "https://www.shoa.cl/" },
+  "aviso": "Predicción astronómica: el viento y la presión pueden adelantar, atrasar o cambiar la altura de la marea. No sirve para navegar."
+}
+```
+
+### Cargar la tabla del año
+
+El SHOA no tiene API: la tabla anual (Pub. 3009) se pasa a un CSV con una
+fila por pleamar o bajamar, **tal como viene en la tabla** (hora en UTC-4, sin
+horario de verano):
+
+```csv
+puerto,fecha,hora,altura_m
+castro,2027-01-01,03:10,0.62
+castro,2027-01-01,09:25,5.81
+```
+
+`puerto` es el `id` de `salidas.puertos_marea`. No hace falta indicar si es
+pleamar o bajamar: se deduce de la altura, y si dos seguidas no alternan el
+importador rechaza el archivo indicando las filas. Primero se revisa sin tocar
+la base y después se carga (en producción, dentro del contenedor):
+
+```bash
+docker exec -i chiloe-salidas salidas-service importar-mareas -revisar - < mareas-2027.csv
+docker exec -i chiloe-salidas salidas-service importar-mareas - < mareas-2027.csv
+```
+
+Cada puerto se carga en su propia transacción y reemplaza lo que hubiera en el
+mismo tramo de fechas, así que reimportar un archivo corregido es seguro.
+
 ## Configuración
 
 | Variable | Por defecto | |
@@ -63,6 +117,11 @@ Respuesta (resumida):
 | `MET_USER_AGENT` | — (obligatoria) | Nombre de la app y URL de contacto; MET Norway bloquea peticiones sin ella |
 | `API_PORT` | `8082` | |
 | `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` | `localhost` / `6379` / vacío | Sin Redis responde igual, consultando al proveedor cada vez |
+| `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_USER` / `DB_PASSWORD` / `DB_SSLMODE` | `localhost` / `5432` / `chiloe_flora` / `postgres` / `postgres` / `disable` | Las mismas que `especies-api`. Sin Postgres el clima sigue respondiendo y las mareas dan `503` |
+
+Las tablas se crean con `scripts/migrate.sh` (migraciones en `migrations/`,
+tracking en `salidas.schema_migrations`); en compose lo corre el contenedor
+`salidas-service-migrate` antes de arrancar el servicio.
 
 ## Desarrollo
 
