@@ -79,8 +79,18 @@ std::optional<Avistamiento> AvistamientoService::getAvistamientoById(int id) {
     return avistamiento;
 }
 
-std::optional<Avistamiento> AvistamientoService::compartirAvistamiento(int id, int usuarioId) {
-    auto avistamiento = repository->compartir(id, usuarioId);
+std::optional<Avistamiento> AvistamientoService::compartirAvistamiento(
+    int id, int usuarioId, const LicenciaEncuentro& licencia) {
+    auto avistamiento = repository->compartir(id, usuarioId, licencia);
+    if (avistamiento) {
+        resolverFotoUrl(*avistamiento);
+    }
+    return avistamiento;
+}
+
+std::optional<Avistamiento> AvistamientoService::actualizarLicencia(
+    int id, int usuarioId, const LicenciaEncuentro& licencia) {
+    auto avistamiento = repository->actualizarLicencia(id, usuarioId, licencia);
     if (avistamiento) {
         resolverFotoUrl(*avistamiento);
     }
