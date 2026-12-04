@@ -111,3 +111,20 @@ export interface Clima {
   reglas: { nivel: NivelVeredicto; condicion: string }[];
   fuente: { nombre: string; licencia: string; url: string };
 }
+
+export type TipoMarea = 'pleamar' | 'bajamar';
+
+export interface EventoMarea {
+  instante: string;
+  tipo: TipoMarea;
+  altura_m: number;
+}
+
+export interface Mareas {
+  puerto: { id: string; nombre: string; lat: number; lng: number };
+  distancia_km: number;
+  eventos: EventoMarea[];
+  vigente_hasta: string;
+  fuente: { nombre: string; descripcion: string; url: string };
+  aviso: string;
+}

@@ -3342,6 +3342,98 @@
   text-underline-offset: 3px;
 }
 
+/* Mareas en la hoja del clima (ADR #34) */
+.marea-ahora {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  background: var(--surface);
+}
+
+.marea-ahora > svg {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  color: var(--forest-3);
+}
+
+.marea-ahora div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.marea-ahora strong {
+  font-size: 15px;
+}
+
+.marea-ahora span {
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.marea-ahora .marea-ahora__puerto {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.mareas-dia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  border-top: 1px dashed var(--line);
+  padding-top: 10px;
+}
+
+.mareas-dia h4 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mareas-dia ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mareas-dia li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mareas-dia li svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--forest-3);
+}
+
+.mareas-dia time {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.mareas-dia .mareas-dia__altura {
+  color: var(--muted);
+}
+
 @media (max-width: 940px) {
   .cabecera__fila .clima-chip {
     margin-left: auto;
