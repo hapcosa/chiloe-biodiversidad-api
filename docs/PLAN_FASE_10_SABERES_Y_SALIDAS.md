@@ -137,7 +137,7 @@ tocarlo se abre una hoja con:
   el último con su antigüedad bien visible.
 
 **PRs**: `feat(salidas): servicio base + clima` ✅ (ADR #33) · `feat(web-publica): widget de clima` ✅ ·
-`feat(salidas): mareas` ✅ (ADR #34) · `feat(web-publica): mareas en el widget` · `feat(mobile): widget de clima`.
+`feat(salidas): mareas` ✅ (ADR #34) · `feat(web-publica): mareas en el widget` ✅ · `feat(mobile): widget de clima` ✅ (mobile#57).
 
 **Mareas, cómo quedó** (ADR #34): el SHOA no tiene API y su página rechaza
 clientes automatizados, así que la tabla anual (Pub. 3009) se pasa a CSV y se
