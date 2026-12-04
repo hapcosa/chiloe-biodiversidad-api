@@ -22,7 +22,10 @@ public:
     AvistamientoSearchResult find(const AvistamientoFilters& filters) override;
     std::optional<Avistamiento> findById(int id) override;
     Avistamiento moderate(int id, const ModeracionAvistamiento& moderacion) override;
-    std::optional<Avistamiento> compartir(int id, int usuarioId) override;
+    std::optional<Avistamiento> compartir(int id, int usuarioId,
+                                          const LicenciaEncuentro& licencia) override;
+    std::optional<Avistamiento> actualizarLicencia(int id, int usuarioId,
+                                                   const LicenciaEncuentro& licencia) override;
     std::vector<CeldaMapa> mapa(const MapaFilters& filters) override;
 };
 

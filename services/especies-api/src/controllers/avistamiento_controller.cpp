@@ -272,9 +272,15 @@ void AvistamientoController::compartir(
 
     try {
         const int id = request.param(":id").as<int>();
+        // El cuerpo es opcional: las apps ya instaladas comparten sin elegir
+        // licencia y la foto queda sin licencia (solo puede mostrarse).
+        LicenciaEncuentro licencia;
+        if (!request.body().empty()) {
+            licencia = parseLicenciaEncuentro(json::parse(request.body()), false);
+        }
         // Solo el autor publica lo suyo. 404 y no 403 si es de otro: confirmar
         // que existe ya diría algo de un encuentro privado ajeno.
-        const auto avistamiento = service->compartirAvistamiento(id, identity->userId);
+        const auto avistamiento = service->compartirAvistamiento(id, identity->userId, licencia);
         if (!avistamiento) {
             sendJson(response, Pistache::Http::Code::Not_Found,
                      {{"success", false}, {"error", "avistamiento no encontrado"}});
@@ -282,6 +288,51 @@ void AvistamientoController::compartir(
         }
 
         sendJson(response, Pistache::Http::Code::Ok, avistamiento->toJson());
+    } catch (const json::parse_error& error) {
+        sendJson(response, Pistache::Http::Code::Bad_Request,
+                 {{"success", false}, {"error", "JSON inválido: " + std::string(error.what())}});
+    } catch (const std::invalid_argument& error) {
+        sendJson(response, Pistache::Http::Code::Bad_Request,
+                 {{"success", false}, {"error", error.what()}});
+    } catch (const std::exception& error) {
+        sendJson(response, Pistache::Http::Code::Internal_Server_Error,
+                 {{"success", false}, {"error", error.what()}});
+    }
+}
+
+void AvistamientoController::actualizarLicencia(
+    const Pistache::Rest::Request& request,
+    Pistache::Http::ResponseWriter response) {
+    auto identity = extractIdentity(request);
+    if (!identity) {
+        sendJson(response, Pistache::Http::Code::Unauthorized,
+                 {{"success", false}, {"error", "No se pudo verificar la sesión del usuario"}});
+        return;
+    }
+
+    try {
+        if (request.body().empty()) {
+            sendJson(response, Pistache::Http::Code::Bad_Request,
+                     {{"success", false}, {"error", "El cuerpo no puede estar vacío"}});
+            return;
+        }
+        const int id = request.param(":id").as<int>();
+        const auto licencia = parseLicenciaEncuentro(json::parse(request.body()), true);
+        // Igual que compartir: solo el autor, y 404 si no es suyo.
+        const auto avistamiento = service->actualizarLicencia(id, identity->userId, licencia);
+        if (!avistamiento) {
+            sendJson(response, Pistache::Http::Code::Not_Found,
+                     {{"success", false}, {"error", "avistamiento no encontrado"}});
+            return;
+        }
+
+        sendJson(response, Pistache::Http::Code::Ok, avistamiento->toJson());
+    } catch (const json::parse_error& error) {
+        sendJson(response, Pistache::Http::Code::Bad_Request,
+                 {{"success", false}, {"error", "JSON inválido: " + std::string(error.what())}});
+    } catch (const std::invalid_argument& error) {
+        sendJson(response, Pistache::Http::Code::Bad_Request,
+                 {{"success", false}, {"error", error.what()}});
     } catch (const std::exception& error) {
         sendJson(response, Pistache::Http::Code::Internal_Server_Error,
                  {{"success", false}, {"error", error.what()}});

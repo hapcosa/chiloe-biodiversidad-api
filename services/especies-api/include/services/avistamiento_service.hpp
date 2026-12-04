@@ -23,7 +23,10 @@ public:
     AvistamientoSearchResult searchAvistamientos(const AvistamientoFilters& filters);
     std::optional<Avistamiento> getAvistamientoById(int id);
     Avistamiento moderateAvistamiento(int id, const ModeracionAvistamiento& moderacion);
-    std::optional<Avistamiento> compartirAvistamiento(int id, int usuarioId);
+    std::optional<Avistamiento> compartirAvistamiento(int id, int usuarioId,
+                                                      const LicenciaEncuentro& licencia);
+    std::optional<Avistamiento> actualizarLicencia(int id, int usuarioId,
+                                                   const LicenciaEncuentro& licencia);
     std::vector<CeldaMapa> mapaAvistamientos(const MapaFilters& filters);
 };
 

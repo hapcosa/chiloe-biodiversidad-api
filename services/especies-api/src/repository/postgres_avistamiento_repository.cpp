@@ -13,7 +13,8 @@ constexpr const char* kSelectCols =
     "id, especie_id, reino, nombre_sugerido, descripcion, foto_key, "
     "geo_lat, geo_lng, precision_metros, precision_declarada, observado_en, "
     "creado_por, estado, "
-    "visibilidad, moderado_por, moderado_en, motivo_rechazo, "
+    "visibilidad, foto_licencia, permite_entrenamiento, "
+    "moderado_por, moderado_en, motivo_rechazo, "
     "grado_identificacion, created_at, updated_at";
 
 // Conteo de identificaciones vigentes, resuelto en la misma consulta que trae
@@ -63,6 +64,18 @@ std::string quoteOptString(pqxx::work& txn, const std::optional<std::string>& va
     return value ? txn.quote(*value) : "NULL";
 }
 
+// Las columnas de licencia que el autor puede tocar, como fragmento de SET.
+// Lo ausente conserva lo que había (COALESCE con la propia columna).
+std::string setLicencia(pqxx::work& txn, const LicenciaEncuentro& licencia) {
+    const std::string fotoLicencia =
+        licencia.foto_licencia ? txn.quote(licenciaFotoToString(*licencia.foto_licencia)) : "NULL";
+    const std::string entrenamiento =
+        licencia.permite_entrenamiento ? (*licencia.permite_entrenamiento ? "true" : "false")
+                                       : "NULL";
+    return "foto_licencia = COALESCE(" + fotoLicencia + ", foto_licencia), "
+           "permite_entrenamiento = COALESCE(" + entrenamiento + ", permite_entrenamiento)";
+}
+
 } // namespace
 
 PostgresAvistamientoRepository::PostgresAvistamientoRepository(
@@ -88,6 +101,10 @@ Avistamiento PostgresAvistamientoRepository::mapRowToAvistamiento(const pqxx::ro
     avistamiento.setEstado(avistamientoEstadoFromString(row["estado"].c_str()));
     avistamiento.setVisibilidad(
         avistamientoVisibilidadFromString(row["visibilidad"].c_str()));
+    if (!row["foto_licencia"].is_null()) {
+        avistamiento.setFotoLicencia(licenciaFotoFromString(row["foto_licencia"].c_str()));
+    }
+    avistamiento.setPermiteEntrenamiento(row["permite_entrenamiento"].as<bool>());
     avistamiento.setModeradoPor(optInt(row["moderado_por"]));
     avistamiento.setModeradoEn(utils::toIso8601Opt(optStr(row["moderado_en"])));
     avistamiento.setMotivoRechazo(optStr(row["motivo_rechazo"]));
@@ -231,14 +248,17 @@ std::optional<Avistamiento> PostgresAvistamientoRepository::findById(int id) {
     }
 }
 
-std::optional<Avistamiento> PostgresAvistamientoRepository::compartir(int id, int usuarioId) {
+std::optional<Avistamiento> PostgresAvistamientoRepository::compartir(
+    int id, int usuarioId, const LicenciaEncuentro& licencia) {
     try {
         auto conn = database->createConnection();
         pqxx::work txn(*conn);
 
-        // Idempotente: volver a compartir algo ya público devuelve la fila igual.
+        // Idempotente: volver a compartir algo ya público devuelve la fila igual
+        // (y deja actualizar la licencia en el mismo paso).
         const auto result = txn.exec_params(
-            std::string("UPDATE avistamientos SET visibilidad = 'publico'")
+            std::string("UPDATE avistamientos SET visibilidad = 'publico', ")
+                + setLicencia(txn, licencia)
                 + " WHERE id = $1 AND creado_por = $2"
                 + " RETURNING " + kSelectCols,
             id, usuarioId);
@@ -256,6 +276,36 @@ std::optional<Avistamiento> PostgresAvistamientoRepository::compartir(int id, in
         return avistamiento;
     } catch (const std::exception& error) {
         std::cerr << "Error al compartir avistamiento: " << error.what() << std::endl;
+        throw;
+    }
+}
+
+std::optional<Avistamiento> PostgresAvistamientoRepository::actualizarLicencia(
+    int id, int usuarioId, const LicenciaEncuentro& licencia) {
+    try {
+        auto conn = database->createConnection();
+        pqxx::work txn(*conn);
+
+        const auto result = txn.exec_params(
+            std::string("UPDATE avistamientos SET ") + setLicencia(txn, licencia)
+                + " WHERE id = $1 AND creado_por = $2"
+                + " RETURNING " + kSelectCols,
+            id, usuarioId);
+
+        if (result.empty()) return std::nullopt;
+
+        const auto count = txn.exec_params(
+            "SELECT COUNT(*) FROM avistamiento_identificaciones"
+            " WHERE avistamiento_id = $1 AND NOT retirada",
+            id);
+
+        txn.commit();
+        auto avistamiento = mapRowToAvistamiento(result[0]);
+        avistamiento.setIdentificacionesCount(count[0][0].as<int>());
+        return avistamiento;
+    } catch (const std::exception& error) {
+        std::cerr << "Error al actualizar la licencia del avistamiento: " << error.what()
+                  << std::endl;
         throw;
     }
 }

@@ -86,4 +86,72 @@ TEST(AvistamientoTest, PrecisionDeclaradaInvalidaRevienta) {
     EXPECT_EQ(precisionDeclaradaToString(PrecisionDeclarada::Aproximado), "aproximado");
 }
 
+// La licencia de la foto la elige su autor al compartir (migración 0016): no
+// puede llegar en el cuerpo del POST, igual que la visibilidad.
+TEST(AvistamientoTest, NaceSinLicenciaYFromJsonNoLaCambia) {
+    const auto avistamiento = Avistamiento::fromJson(nlohmann::json{
+        {"reino", "fungi"},
+        {"foto_key", "avistamientos/1.jpg"},
+        {"geo_lat", -42.5},
+        {"geo_lng", -73.8},
+        {"foto_licencia", "cc0"},
+        {"permite_entrenamiento", true}});
+
+    EXPECT_FALSE(avistamiento.getFotoLicencia().has_value());
+    EXPECT_FALSE(avistamiento.getPermiteEntrenamiento());
+    const auto json = avistamiento.toJson();
+    EXPECT_TRUE(json["foto_licencia"].is_null());
+    EXPECT_EQ(json["permite_entrenamiento"], false);
+}
+
+TEST(AvistamientoTest, ToJsonPublicaLaLicencia) {
+    Avistamiento avistamiento;
+    avistamiento.setFotoKey("avistamientos/1.jpg");
+    avistamiento.setFotoLicencia(LicenciaFoto::CcBySa);
+    avistamiento.setPermiteEntrenamiento(true);
+
+    const auto json = avistamiento.toJson();
+    EXPECT_EQ(json["foto_licencia"], "cc-by-sa");
+    EXPECT_EQ(json["permite_entrenamiento"], true);
+}
+
+// Los códigos abiertos son los de `fotos_creditos` del catálogo (0015).
+TEST(AvistamientoTest, LicenciaRoundTripDeString) {
+    for (const auto licencia : {LicenciaFoto::CcBy, LicenciaFoto::CcBySa, LicenciaFoto::CcByNc,
+                                LicenciaFoto::Cc0, LicenciaFoto::TodosLosDerechosReservados}) {
+        EXPECT_EQ(licenciaFotoFromString(licenciaFotoToString(licencia)), licencia);
+    }
+    EXPECT_EQ(licenciaFotoToString(LicenciaFoto::CcBy), "cc-by");
+    EXPECT_EQ(licenciaFotoToString(LicenciaFoto::Cc0), "cc0");
+    EXPECT_THROW(licenciaFotoFromString("CC-BY"), std::invalid_argument);
+    EXPECT_THROW(licenciaFotoFromString("gpl"), std::invalid_argument);
+}
+
+TEST(AvistamientoTest, ParseLicenciaAlCompartirEsOpcional) {
+    // Sin campos (apps ya instaladas): no cambia nada.
+    const auto vacia = parseLicenciaEncuentro(nlohmann::json::object(), false);
+    EXPECT_FALSE(vacia.foto_licencia.has_value());
+    EXPECT_FALSE(vacia.permite_entrenamiento.has_value());
+
+    const auto elegida = parseLicenciaEncuentro(
+        nlohmann::json{{"foto_licencia", "cc-by-nc"}, {"permite_entrenamiento", false}}, false);
+    EXPECT_EQ(elegida.foto_licencia, LicenciaFoto::CcByNc);
+    EXPECT_EQ(elegida.permite_entrenamiento, false);
+}
+
+TEST(AvistamientoTest, ParseLicenciaObligatoriaYTipos) {
+    EXPECT_THROW(parseLicenciaEncuentro(nlohmann::json::object(), true), std::invalid_argument);
+    EXPECT_THROW(parseLicenciaEncuentro(nlohmann::json{{"foto_licencia", nullptr}}, true),
+                 std::invalid_argument);
+    EXPECT_THROW(parseLicenciaEncuentro(nlohmann::json{{"foto_licencia", 3}}, false),
+                 std::invalid_argument);
+    EXPECT_THROW(parseLicenciaEncuentro(nlohmann::json{{"foto_licencia", "propia"}}, false),
+                 std::invalid_argument);
+    EXPECT_THROW(
+        parseLicenciaEncuentro(nlohmann::json{{"foto_licencia", "cc-by"}, {"permite_entrenamiento", "si"}},
+                               true),
+        std::invalid_argument);
+    EXPECT_THROW(parseLicenciaEncuentro(nlohmann::json::array(), false), std::invalid_argument);
+}
+
 } // namespace

@@ -125,6 +125,7 @@ Rutas de catálogo:
 - `POST /api/v1/avistamientos`
 - `PATCH /api/v1/avistamientos/{id}/moderacion`
 - `PATCH /api/v1/avistamientos/{id}/compartir`
+- `PATCH /api/v1/avistamientos/{id}/licencia`
 
 El listado de avistamientos ordena por `observado_en` descendente y filtra por dos ejes
 que decide gente distinta:
@@ -134,6 +135,14 @@ que decide gente distinta:
   nadie más, tampoco la moderación: nunca se ofrecieron a nadie.
 - **`estado`** lo decide la moderación. Dentro de lo público, admin/moderator ven
   cualquier estado y el resto solo `aprobado`.
+
+**Licencia de la foto** (ADR #35): `compartir` acepta un cuerpo opcional
+`{"foto_licencia": "cc-by", "permite_entrenamiento": false}`, y el autor puede
+cambiarlos después con `PATCH /{id}/licencia`, donde `foto_licencia` es obligatoria.
+Las opciones son `cc-by`, `cc-by-sa`, `cc-by-nc`, `cc0` y
+`todos-los-derechos-reservados`. `foto_licencia: null` significa que no se eligió
+ninguna, como en las fotos compartidas antes de esto: solo puede mostrarse. Ninguno de
+los dos campos se acepta en el `POST`.
 
 Quien filtra por sus propios avistamientos (`creado_por` = su id) los ve enteros, privados
 y sin aprobar incluidos: es la pantalla "Mis encuentros". Cada fila trae
