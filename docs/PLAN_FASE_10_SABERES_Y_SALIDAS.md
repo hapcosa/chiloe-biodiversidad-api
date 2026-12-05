@@ -338,6 +338,8 @@ Hoy hay tres tipos de foto y solo uno tiene licencia resuelta:
   licenciar.
 - Se muestra el crédito ("© Autor · CC BY") debajo de toda foto pública, en web y
   app (ya existen `PieDeFoto.tsx` y `utils/creditos.ts` en mobile para esto).
+  El autor es el nombre de la cuenta solo si su perfil es público, y si no,
+  "Persona de la comunidad" (ADR #36; `autor_nombre` en la API ✅).
 - A futuro, el mismo campo permite exportar encuentros a GBIF o iNaturalist, que
   solo aceptan ciertas licencias abiertas.
 

@@ -51,6 +51,9 @@
 #     con dobles del repositorio y del storage. Sobre todo que una falla del
 #     storage revierta la transacción y que solo se borren avatares nuestros.
 #     Las sentencias SQL no se cubren aquí.
+#   - nombres_publicos_client.cpp: el nombre de autor del crédito de las fotos
+#     (ADR #36): una sola consulta por página, solo los que vienen del
+#     auth-service, y nada si no responde. El transporte CURL no se cubre acá.
 
 find_package(GTest REQUIRED)
 
@@ -75,6 +78,7 @@ add_executable(unit_tests
         test_insignia.cpp
         test_curaduria_usuarios.cpp
         test_cuenta_service.cpp
+        test_nombres_publicos.cpp
         ${CMAKE_SOURCE_DIR}/src/models/reino.cpp
         ${CMAKE_SOURCE_DIR}/src/models/especie_estado.cpp
         ${CMAKE_SOURCE_DIR}/src/models/especie.cpp
@@ -97,6 +101,7 @@ add_executable(unit_tests
         ${CMAKE_SOURCE_DIR}/src/models/insignia.cpp
         ${CMAKE_SOURCE_DIR}/src/services/insignia_service.cpp
         ${CMAKE_SOURCE_DIR}/src/services/auth_usuarios_client.cpp
+        ${CMAKE_SOURCE_DIR}/src/services/nombres_publicos_client.cpp
         ${CMAKE_SOURCE_DIR}/src/services/curaduria_usuarios_service.cpp
         ${CMAKE_SOURCE_DIR}/src/services/cuenta_service.cpp
 )

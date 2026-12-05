@@ -14,8 +14,11 @@ constexpr const char* AvistamientosBucket = "avistamientos-fotos";
 
 AvistamientoService::AvistamientoService(
     std::shared_ptr<IAvistamientoRepository> repository,
-    std::shared_ptr<UploadPresignService> storageService)
-    : repository(std::move(repository)), storageService(std::move(storageService)) {}
+    std::shared_ptr<UploadPresignService> storageService,
+    std::shared_ptr<INombresPublicos> nombresPublicos)
+    : repository(std::move(repository)),
+      storageService(std::move(storageService)),
+      nombresPublicos(std::move(nombresPublicos)) {}
 
 void AvistamientoService::validateAvistamiento(const Avistamiento& avistamiento) const {
     if (!avistamiento.esValido()) {
@@ -68,6 +71,7 @@ AvistamientoSearchResult AvistamientoService::searchAvistamientos(
     for (auto& avistamiento : result.data) {
         resolverFotoUrl(avistamiento);
     }
+    ponerAutores(result.data, nombresPublicos.get());
     return result;
 }
 
@@ -75,6 +79,9 @@ std::optional<Avistamiento> AvistamientoService::getAvistamientoById(int id) {
     auto avistamiento = repository->findById(id);
     if (avistamiento) {
         resolverFotoUrl(*avistamiento);
+        std::vector<Avistamiento> uno{std::move(*avistamiento)};
+        ponerAutores(uno, nombresPublicos.get());
+        avistamiento = std::move(uno.front());
     }
     return avistamiento;
 }

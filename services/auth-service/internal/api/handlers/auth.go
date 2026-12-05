@@ -387,6 +387,33 @@ func (h *AuthHandler) GetPerfilPublico(c *gin.Context) {
 }
 
 // ChangePassword cambia la contraseña del usuario actual
+// NombresPublicos responde los nombres de quienes publicaron su perfil, para
+// el crédito de las fotos de encuentros (ADR #36). Ruta interna: la llama
+// especies-api por la red de Docker y el gateway no la expone.
+func (h *AuthHandler) NombresPublicos(c *gin.Context) {
+	ids, err := services.ParsearIDs(c.Query("ids"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error":   "Bad Request",
+			"message": err.Error(),
+			"code":    400,
+		})
+		return
+	}
+
+	nombres, err := h.authService.NombresPublicos(ids)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error":   "Internal Server Error",
+			"message": "Failed to load names",
+			"code":    500,
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"usuarios": nombres})
+}
+
 func (h *AuthHandler) ChangePassword(c *gin.Context) {
 	userID, exists := middleware.GetCurrentUserID(c)
 	if !exists {

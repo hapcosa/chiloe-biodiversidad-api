@@ -51,6 +51,16 @@ TEST(PortadaTest, EncuentroConservaLoQueLaTarjetaNecesita) {
     // en null: el cliente no distingue "ausente" de "vacío".
     EXPECT_TRUE(json["especie_id"].is_null());
     EXPECT_TRUE(json["nombre_sugerido"].is_null());
+    EXPECT_TRUE(json["autor_nombre"].is_null());
+}
+
+// El crédito de la foto (ADR #36) tiene que llegar también a la portada, que es
+// donde la app muestra los últimos encuentros.
+TEST(PortadaTest, EncuentroLlevaElNombreDelAutorSiEsPublico) {
+    auto avistamiento = encuentroDeEjemplo();
+    avistamiento.setAutorNombre(std::string("Ana Pérez"));
+
+    EXPECT_EQ(proyectarEncuentro(avistamiento).toJson()["autor_nombre"], "Ana Pérez");
 }
 
 Especie especieDeEjemplo() {

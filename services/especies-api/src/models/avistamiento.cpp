@@ -120,6 +120,7 @@ nlohmann::json Avistamiento::toJson() const {
     writeOpt(json, "descripcion", descripcion);
     json["foto_key"] = foto_key;
     writeOpt(json, "foto_url", foto_url);
+    writeOpt(json, "autor_nombre", autor_nombre);
     json["geo_lat"] = geo_lat;
     json["geo_lng"] = geo_lng;
     // Quien lee tiene que poder distinguir "aquí exactamente" de "en esta

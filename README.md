@@ -135,6 +135,10 @@ que decide gente distinta:
 - **`estado`** lo decide la moderación. Dentro de lo público, admin/moderator ven
   cualquier estado y el resto solo `aprobado`.
 
+Cada avistamiento trae `autor_nombre` para el crédito de su foto (ADR #36). Es el
+nombre de quien lo creó solo si publicó su perfil; si no, viene `null` y los clientes
+muestran "Persona de la comunidad".
+
 Quien filtra por sus propios avistamientos (`creado_por` = su id) los ve enteros, privados
 y sin aprobar incluidos: es la pantalla "Mis encuentros". Cada fila trae
 `identificaciones_count`, las identificaciones vigentes de ese avistamiento.

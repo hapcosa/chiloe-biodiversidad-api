@@ -77,6 +77,10 @@ private:
     // No es una columna: `avistamientos-fotos` es un bucket privado y la firma
     // caduca, así que guardarla no tendría sentido.
     std::optional<std::string> foto_url;
+    // Nombre para el crédito de la foto (ADR #36). Como `foto_url`, no es una
+    // columna: lo pone la capa de servicio desde el auth-service, y solo si la
+    // persona publicó su perfil.
+    std::optional<std::string> autor_nombre;
     std::optional<int> moderado_por;
     std::optional<std::string> moderado_en;
     std::optional<std::string> motivo_rechazo;
@@ -103,6 +107,7 @@ public:
     bool getEspecieSensible() const { return especie_sensible; }
     bool getUbicacionDifuminada() const { return ubicacion_difuminada; }
     const std::optional<std::string>& getFotoUrl() const { return foto_url; }
+    const std::optional<std::string>& getAutorNombre() const { return autor_nombre; }
     const std::optional<int>& getModeradoPor() const { return moderado_por; }
     const std::optional<std::string>& getModeradoEn() const { return moderado_en; }
     const std::optional<std::string>& getMotivoRechazo() const { return motivo_rechazo; }
@@ -128,6 +133,7 @@ public:
     void setEspecieSensible(bool value) { especie_sensible = value; }
     void setUbicacionDifuminada(bool value) { ubicacion_difuminada = value; }
     void setFotoUrl(std::optional<std::string> value) { foto_url = std::move(value); }
+    void setAutorNombre(std::optional<std::string> value) { autor_nombre = std::move(value); }
     void setModeradoPor(std::optional<int> value) { moderado_por = value; }
     void setModeradoEn(std::optional<std::string> value) { moderado_en = std::move(value); }
     void setMotivoRechazo(std::optional<std::string> value) { motivo_rechazo = std::move(value); }
