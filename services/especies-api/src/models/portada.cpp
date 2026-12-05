@@ -46,6 +46,8 @@ nlohmann::json PortadaEncuentro::toJson() const {
     json["foto_key"] = foto_key;
     ponerOpcional(json, "foto_url", foto_url);
     ponerOpcional(json, "creado_por", creado_por);
+    ponerOpcional(json, "autor_nombre", autor_nombre);
+    ponerOpcional(json, "foto_licencia", foto_licencia);
     ponerOpcional(json, "observado_en", observado_en);
     ponerOpcional(json, "created_at", created_at);
     // Sin geo_lat/geo_lng: ver el comentario del struct en portada.hpp.
@@ -102,6 +104,10 @@ PortadaEncuentro proyectarEncuentro(const Avistamiento& avistamiento) {
     salida.foto_key = avistamiento.getFotoKey();
     salida.foto_url = avistamiento.getFotoUrl();
     salida.creado_por = avistamiento.getCreadoPor();
+    salida.autor_nombre = avistamiento.getAutorNombre();
+    if (avistamiento.getFotoLicencia()) {
+        salida.foto_licencia = licenciaFotoToString(*avistamiento.getFotoLicencia());
+    }
     salida.observado_en = avistamiento.getObservadoEn();
     salida.created_at = avistamiento.getCreatedAt();
     return salida;

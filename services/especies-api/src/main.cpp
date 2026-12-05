@@ -132,7 +132,8 @@ int main(int argc, char** argv) {
                                        uploadPresignService);
   auto avistamientoService =
       std::make_shared<AvistamientoService>(avistamientoRepository,
-                                            uploadPresignService);
+                                            uploadPresignService,
+                                            std::make_shared<NombresPublicosClient>());
   auto categoriaService = std::make_shared<CategoriaService>(categoriaRepository);
   auto areaProtegidaService =
       std::make_shared<AreaProtegidaService>(areaProtegidaRepository);

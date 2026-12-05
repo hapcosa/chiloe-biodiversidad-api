@@ -144,6 +144,10 @@ Las opciones son `cc-by`, `cc-by-sa`, `cc-by-nc`, `cc0` y
 ninguna, como en las fotos compartidas antes de esto: solo puede mostrarse. Ninguno de
 los dos campos se acepta en el `POST`.
 
+Cada avistamiento trae `autor_nombre` para el crédito de su foto (ADR #36). Es el
+nombre de quien lo creó solo si publicó su perfil; si no, viene `null` y los clientes
+muestran "Persona de la comunidad".
+
 Quien filtra por sus propios avistamientos (`creado_por` = su id) los ve enteros, privados
 y sin aprobar incluidos: es la pantalla "Mis encuentros". Cada fila trae
 `identificaciones_count`, las identificaciones vigentes de ese avistamiento.

@@ -22,6 +22,11 @@ func SetupRoutes(router *gin.Engine, authService *services.AuthService, oauthSer
 	router.GET("/alive", healthHandler.LivenessCheck)
 	router.GET("/metrics", healthHandler.Metrics)
 
+	// ===== RUTAS INTERNAS =====
+	// Solo para otros servicios por la red de Docker: el gateway no hace proxy
+	// de /internal/ (cae en su `location /`, que sirve la web pública).
+	router.GET("/internal/usuarios/nombres-publicos", authHandler.NombresPublicos)
+
 	// También agregar bajo /api/v1 por consistencia
 	api := router.Group("/api/v1")
 	{

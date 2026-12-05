@@ -51,6 +51,9 @@ struct PortadaEncuentro {
     std::string foto_key;
     std::optional<std::string> foto_url;
     std::optional<int> creado_por;
+    std::optional<std::string> autor_nombre;
+    // Código de licencia (ADR #35), para el crédito de la tarjeta.
+    std::optional<std::string> foto_licencia;
     std::optional<std::string> observado_en;
     std::optional<std::string> created_at;
 

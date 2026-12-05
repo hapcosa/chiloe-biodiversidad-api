@@ -117,6 +117,7 @@ set(REQUIRED_SOURCES
         src/services/categoria_service.cpp
         src/services/moderacion_service.cpp
         src/services/auth_usuarios_client.cpp
+        src/services/nombres_publicos_client.cpp
         src/services/curaduria_usuarios_service.cpp
         src/services/identificacion_service.cpp
         src/services/postulacion_service.cpp
@@ -268,6 +269,7 @@ set(SOURCES
         src/services/categoria_service.cpp
         src/services/moderacion_service.cpp
         src/services/auth_usuarios_client.cpp
+        src/services/nombres_publicos_client.cpp
         src/services/curaduria_usuarios_service.cpp
         src/services/identificacion_service.cpp
         src/services/postulacion_service.cpp
