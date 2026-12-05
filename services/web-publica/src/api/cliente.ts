@@ -127,6 +127,9 @@ function normalizarAvistamiento(avistamiento: Avistamiento): Avistamiento {
   return {
     ...avistamiento,
     foto_url: avistamiento.foto_url ?? null,
+    // Un backend anterior a los ADR #35 y #36 no los manda.
+    autor_nombre: avistamiento.autor_nombre ?? null,
+    foto_licencia: avistamiento.foto_licencia ?? null,
     grado_identificacion: avistamiento.grado_identificacion ?? 'sin_identificar',
     identificaciones_count: avistamiento.identificaciones_count ?? 0,
   };

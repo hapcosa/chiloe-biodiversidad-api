@@ -5,6 +5,13 @@
 export const REINOS = ['animalia', 'plantae', 'fungi', 'protista', 'monera'] as const;
 export type Reino = (typeof REINOS)[number];
 
+export type LicenciaFoto =
+  | 'cc-by'
+  | 'cc-by-sa'
+  | 'cc-by-nc'
+  | 'cc0'
+  | 'todos-los-derechos-reservados';
+
 export interface CreditoFoto {
   autor?: string;
   licencia?: string;
@@ -55,6 +62,10 @@ export interface Avistamiento {
   precision_declarada: 'exacto' | 'aproximado' | 'zona';
   observado_en: string | null;
   creado_por: number | null;
+  // Crédito de la foto. `autor_nombre` solo viene si el autor publicó su perfil
+  // (ADR #36); `foto_licencia` null = no eligió ninguna (ADR #35).
+  autor_nombre: string | null;
+  foto_licencia: LicenciaFoto | null;
   estado: 'pendiente' | 'aprobado' | 'rechazado';
   visibilidad: 'privado' | 'publico';
   grado_identificacion: GradoIdentificacion;

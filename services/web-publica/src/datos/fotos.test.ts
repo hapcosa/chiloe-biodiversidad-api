@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Especie } from '../api/tipos';
-import { creditoDeUrl, enlaceSeguro, fotoDeEspecie, licenciaDe } from './fotos';
+import { creditoDeEncuentro, creditoDeUrl, enlaceSeguro, fotoDeEspecie, licenciaDe } from './fotos';
 
 function especie(parcial: Partial<Especie>): Especie {
   return {
@@ -42,7 +42,7 @@ describe('licenciaDe', () => {
   });
 
   it('muestra una licencia desconocida tal cual y sin enlace', () => {
-    expect(licenciaDe('cc-by-nc')).toEqual({ nombre: 'cc-by-nc', url: null });
+    expect(licenciaDe('gpl-3.0')).toEqual({ nombre: 'gpl-3.0', url: null });
   });
 });
 
@@ -94,5 +94,40 @@ describe('fotoDeEspecie', () => {
   it('un índice fuera de rango cae en la primera foto', () => {
     const foto = fotoDeEspecie(especie({ imagenes_urls: ['https://s3.cl/b/1.jpg'] }), 5);
     expect(foto?.url).toBe('https://s3.cl/b/1.jpg');
+  });
+});
+
+describe('creditoDeEncuentro', () => {
+  it('cita el nombre público y la licencia elegida', () => {
+    expect(creditoDeEncuentro({ autor_nombre: 'Ana Pérez', foto_licencia: 'cc-by-sa' })).toEqual({
+      autor: 'Ana Pérez',
+      licencia: 'cc-by-sa',
+    });
+  });
+
+  it('sin perfil público no inventa un nombre (ADR #36)', () => {
+    expect(creditoDeEncuentro({ autor_nombre: null, foto_licencia: 'cc0' }).autor).toBe(
+      'Persona de la comunidad',
+    );
+    expect(creditoDeEncuentro({ autor_nombre: '  ', foto_licencia: 'cc0' }).autor).toBe(
+      'Persona de la comunidad',
+    );
+  });
+
+  it('sin licencia elegida la trata como reservada (ADR #35)', () => {
+    expect(creditoDeEncuentro({ autor_nombre: 'Ana', foto_licencia: null }).licencia).toBe(
+      'todos-los-derechos-reservados',
+    );
+  });
+
+  it('nombra las licencias de encuentros y enlaza solo las CC', () => {
+    expect(licenciaDe('cc-by-nc')).toEqual({
+      nombre: 'CC BY-NC 4.0',
+      url: 'https://creativecommons.org/licenses/by-nc/4.0/',
+    });
+    expect(licenciaDe('todos-los-derechos-reservados')).toEqual({
+      nombre: 'Todos los derechos reservados',
+      url: null,
+    });
   });
 });

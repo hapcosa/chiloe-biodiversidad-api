@@ -9,7 +9,7 @@ export const RESPONSABLE = {
   correo: 'COMPLETAR: correo de contacto',
 };
 
-export const POLITICA_VIGENTE_DESDE = '1 de diciembre de 2026';
+export const POLITICA_VIGENTE_DESDE = '5 de diciembre de 2026';
 
 // Plazo que nos comprometemos a cumplir para solicitudes por correo.
 export const PLAZO_RESPUESTA_DIAS = 30;

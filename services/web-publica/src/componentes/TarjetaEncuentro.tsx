@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Avistamiento } from '../api/tipos';
+import { creditoDeEncuentro } from '../datos/fotos';
 import { GRADOS, REINOS_INFO } from '../datos/reinos';
 import { fechaCorta, recortar } from '../util/formato';
+import { CreditoFoto } from './CreditoFoto';
 import { EtiquetaReino } from './Etiquetas';
 import { CamaraIcono, FlechaIcono, PinIcono } from './Iconos';
 
@@ -66,6 +68,10 @@ export function TarjetaEncuentro({
         </h3>
 
         {encuentro.descripcion && <p>{recortar(encuentro.descripcion, 120)}</p>}
+
+        {foto && (
+          <CreditoFoto credito={creditoDeEncuentro(encuentro)} className="tarjeta-encuentro__credito" />
+        )}
 
         <Link to={`/encuentros/${encuentro.id}`} className="tarjeta-encuentro__enlace">
           Ver encuentro <FlechaIcono />
