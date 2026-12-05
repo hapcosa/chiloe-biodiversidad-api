@@ -90,8 +90,13 @@ export function Privacidad() {
         <li>
           <strong>Encuentros compartidos:</strong> primero los revisa la curaduría. Si se
           aprueban, cualquier persona puede ver en la app y en este portal la foto, la
-          especie, la fecha y la ubicación. Tu nombre y tu correo no se publican junto al
-          encuentro.
+          especie, la fecha y la ubicación.
+        </li>
+        <li>
+          <strong>Crédito de la foto:</strong> junto a cada foto compartida se muestra su
+          autor y la licencia que elegiste al compartirla. Tu nombre aparece solo si
+          activaste tu perfil público; si no, el crédito dice «Persona de la comunidad».
+          Tu correo nunca se publica.
         </li>
         <li>
           <strong>Especies amenazadas:</strong> en los encuentros de especies sensibles, la

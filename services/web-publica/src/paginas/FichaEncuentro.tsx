@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { obtenerAvistamiento, obtenerEspecie } from '../api/cliente';
 import type { Avistamiento, Especie } from '../api/tipos';
 import { Cabecera } from '../componentes/Cabecera';
+import { CreditoFoto } from '../componentes/CreditoFoto';
 import { Cargando, Vacio } from '../componentes/Estados';
 import { EtiquetaReino } from '../componentes/Etiquetas';
 import {
@@ -13,6 +14,7 @@ import {
   PersonasIcono,
 } from '../componentes/Iconos';
 import { Pie } from '../componentes/Pie';
+import { creditoDeEncuentro } from '../datos/fotos';
 import { GRADOS, REINOS_INFO } from '../datos/reinos';
 import { fechaLarga } from '../util/formato';
 
@@ -120,11 +122,17 @@ export function FichaEncuentro() {
           <div className="encuentro">
             <div className="encuentro__media">
               {encuentro.foto_url && !falloFoto ? (
-                <img
-                  src={encuentro.foto_url}
-                  alt={`Encuentro de ${titulo}`}
-                  onError={() => setFalloFoto(true)}
-                />
+                <>
+                  <img
+                    src={encuentro.foto_url}
+                    alt={`Encuentro de ${titulo}`}
+                    onError={() => setFalloFoto(true)}
+                  />
+                  <CreditoFoto
+                    credito={creditoDeEncuentro(encuentro)}
+                    className="ficha__credito encuentro__credito"
+                  />
+                </>
               ) : (
                 <div
                   className="encuentro__sin-foto"
