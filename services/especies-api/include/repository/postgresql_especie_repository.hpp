@@ -29,6 +29,8 @@ public:
     bool remove(int id) override;
     std::vector<std::string> getImagenes(int especie_id) override;
     bool setImagenPrincipal(int especie_id, const std::string& imagen_url) override;
+    bool agregarFotoConCredito(int especie_id, const std::string& key,
+                               const nlohmann::json& credito) override;
     bool agregarImagen(int especie_id, const std::string& imagen_url, bool es_principal = false) override;
     bool eliminarImagen(int especie_id, const std::string& imagen_url) override;
 };

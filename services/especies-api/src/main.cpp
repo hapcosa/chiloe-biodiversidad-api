@@ -153,7 +153,8 @@ int main(int argc, char** argv) {
   auto familiaController = std::make_shared<FamiliaController>(familiaService);
   auto generoController = std::make_shared<GeneroController>(generoService);
   auto especieController =
-      std::make_shared<EspecieController>(especieService, moderacionService);
+      std::make_shared<EspecieController>(especieService, moderacionService,
+                                          avistamientoService);
   auto avistamientoController =
       std::make_shared<AvistamientoController>(avistamientoService);
   auto categoriaController =

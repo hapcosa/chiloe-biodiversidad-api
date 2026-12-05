@@ -104,6 +104,13 @@ export function crearApi(token: string | null, onNoAutorizado: () => void) {
         body: estado === 'rechazado' ? { estado, motivo_rechazo: motivo } : { estado },
       }),
 
+    // Suma la foto de un encuentro a la ficha con su crédito (ADR #37).
+    promoverFotoDeEncuentro: (especieId: number, avistamientoId: number) =>
+      pedir<Especie>(`/api/v1/especies/${especieId}/fotos/desde-encuentro`, {
+        method: 'POST',
+        body: { avistamiento_id: avistamientoId },
+      }),
+
     // ----- usuarios y curaduría -----
     usuariosDeCuraduria: (filtros: FiltrosUsuarios) =>
       pedir<PaginaDeUsuarios>(`/api/v1/curaduria/usuarios${construirQuery({ ...filtros })}`),

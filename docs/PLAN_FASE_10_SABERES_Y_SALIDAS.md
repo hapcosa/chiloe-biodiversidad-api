@@ -362,8 +362,8 @@ en `POST`/`PATCH` genérico: solo `.../compartir` y un endpoint
 `.../licencia` del dueño (mismo criterio que el ADR #19).
 
 **PRs**: migración + endpoints ✅ (ADR #35, migración 0016) · selector de licencia en el flujo de compartir
-(mobile) · crédito visible en feed y fichas (web y mobile) · "promover a catálogo"
-en el panel con validación de licencia.
+(mobile) ✅ · crédito visible en feed y fichas (web y mobile) ✅ (ADR #36) · "promover a catálogo"
+en el panel con validación de licencia ✅ (ADR #37).
 
 ---
 

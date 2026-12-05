@@ -60,6 +60,13 @@ public:
 
     bool objectExists(const std::string& bucket, const std::string& key) const;
 
+    // Copia un objeto entre buckets sin pasar los bytes por esta API (S3
+    // CopyObject). Sobrescribe el destino si ya existe, así que reintentar es
+    // seguro. Lanza si el origen no existe o el storage no responde.
+    void copyObject(const std::string& sourceBucket, const std::string& sourceKey,
+                    const std::string& destinationBucket,
+                    const std::string& destinationKey) const;
+
     // Idempotente: borrar un objeto que ya no existe no es un error.
     void deleteObject(const std::string& bucket, const std::string& key) const;
 

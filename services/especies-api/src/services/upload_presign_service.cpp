@@ -422,7 +422,8 @@ namespace {
 long sendSignedRequest(const UploadStorageConfig& storageConfig,
                        const std::string& method,
                        const std::string& bucket,
-                       const std::string& key) {
+                       const std::string& key,
+                       const std::map<std::string, std::string>& headers = {}) {
     validateAllowedBucket(storageConfig, bucket);
     validateObjectKeyFormat(key);
     if (storageConfig.accessKeyId.empty() ||
@@ -432,14 +433,28 @@ long sendSignedRequest(const UploadStorageConfig& storageConfig,
 
     const SignedUrl signedUrl =
         createSignedUrl(storageConfig, method, bucket, key,
-                        storageConfig.endpoint, {}, 60);
+                        storageConfig.endpoint, headers, 60);
 
     CURL* curl = curl_easy_init();
     if (curl == nullptr) {
         throw std::runtime_error("No se pudo inicializar libcurl");
     }
 
+    // Las cabeceras firmadas tienen que viajar tal cual o la firma no calza.
+    struct curl_slist* curlHeaders = nullptr;
+    for (const auto& [name, value] : headers) {
+        curlHeaders = curl_slist_append(curlHeaders, (name + ": " + value).c_str());
+    }
     curl_easy_setopt(curl, CURLOPT_URL, signedUrl.url.c_str());
+    if (curlHeaders != nullptr) {
+        curl_easy_setopt(curl, CURLOPT_HTTPHEADER, curlHeaders);
+    }
+    // CopyObject responde un XML que no se usa; sin esto libcurl lo escribe
+    // en stdout.
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION,
+                     +[](char*, std::size_t size, std::size_t count, void*) {
+                         return size * count;
+                     });
     if (method == "HEAD") {
         curl_easy_setopt(curl, CURLOPT_NOBODY, 1L);
     } else {
@@ -451,6 +466,7 @@ long sendSignedRequest(const UploadStorageConfig& storageConfig,
     const CURLcode result = curl_easy_perform(curl);
     long responseCode = 0;
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &responseCode);
+    curl_slist_free_all(curlHeaders);
     curl_easy_cleanup(curl);
 
     if (result != CURLE_OK) {
@@ -473,6 +489,23 @@ bool UploadPresignService::objectExists(const std::string& bucket,
 
     throw std::runtime_error(
         "Object storage respondió HTTP " + std::to_string(responseCode));
+}
+
+void UploadPresignService::copyObject(const std::string& sourceBucket,
+                                      const std::string& sourceKey,
+                                      const std::string& destinationBucket,
+                                      const std::string& destinationKey) const {
+    validateAllowedBucket(storageConfig, sourceBucket);
+    validateObjectKeyFormat(sourceKey);
+    const std::map<std::string, std::string> headers = {
+        {"x-amz-copy-source", "/" + uriEncode(sourceBucket + "/" + sourceKey, false)},
+    };
+    const long responseCode = sendSignedRequest(
+        storageConfig, "PUT", destinationBucket, destinationKey, headers);
+    if (responseCode != 200) {
+        throw std::runtime_error("Object storage respondió HTTP " +
+                                 std::to_string(responseCode) + " al copiar");
+    }
 }
 
 void UploadPresignService::deleteObject(const std::string& bucket,

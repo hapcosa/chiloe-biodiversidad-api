@@ -446,6 +446,25 @@ bool PostgreSQLEspecieRepository::remove(int id) {
 // migrado a foto_portada_key + fotos_keys en la Fase 2 (object storage).
 // =============================================================================
 
+bool PostgreSQLEspecieRepository::agregarFotoConCredito(int especie_id,
+                                                         const std::string& key,
+                                                         const nlohmann::json& credito) {
+    auto conn = database->createConnection();
+    pqxx::work txn(*conn);
+    // `fotos_keys ? key` evita duplicarla si se reintenta. El crédito se
+    // reescribe igual: es el mismo encuentro y la misma licencia.
+    const auto resultado = txn.exec_params(
+        "UPDATE especies SET "
+        "fotos_keys = CASE WHEN fotos_keys ? $2 THEN fotos_keys "
+        "                  ELSE fotos_keys || to_jsonb($2::text) END, "
+        "fotos_creditos = fotos_creditos || jsonb_build_object($2::text, $3::jsonb), "
+        "updated_at = CURRENT_TIMESTAMP "
+        "WHERE id = $1",
+        especie_id, key, credito.dump());
+    txn.commit();
+    return resultado.affected_rows() > 0;
+}
+
 bool PostgreSQLEspecieRepository::agregarImagen(int especie_id,
                                                  const std::string& imagen_url,
                                                  bool es_principal) {
