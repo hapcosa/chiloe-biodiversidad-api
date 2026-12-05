@@ -110,6 +110,12 @@ export interface Avistamiento {
   estado: AvistamientoEstado;
   motivo_rechazo: string | null;
   created_at: string | null;
+  // URL firmada de corta duración: el bucket de encuentros es privado.
+  foto_url?: string | null;
+  // Crédito (ADR #35 y #36): licencia elegida al compartir y nombre del
+  // autor solo si su perfil es público.
+  foto_licencia?: string | null;
+  autor_nombre?: string | null;
 }
 
 export interface PresignedUpload {

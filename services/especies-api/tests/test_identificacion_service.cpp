@@ -70,6 +70,9 @@ public:
     Especie update(const Especie& e) override { return e; }
     Especie setEstado(int, EspecieEstado, std::optional<int>) override { return {}; }
     bool remove(int) override { return false; }
+    bool agregarFotoConCredito(int, const std::string&, const nlohmann::json&) override {
+        return false;
+    }
     bool agregarImagen(int, const std::string&, bool) override { return false; }
     bool eliminarImagen(int, const std::string&) override { return false; }
     std::vector<std::string> getImagenes(int) override { return {}; }

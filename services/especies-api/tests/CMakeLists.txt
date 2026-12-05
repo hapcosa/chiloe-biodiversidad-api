@@ -54,6 +54,9 @@
 #   - nombres_publicos_client.cpp: el nombre de autor del crédito de las fotos
 #     (ADR #36): una sola consulta por página, solo los que vienen del
 #     auth-service, y nada si no responde. El transporte CURL no se cubre acá.
+#   - promocion_foto.cpp: qué foto de encuentro puede pasar a una ficha del
+#     catálogo (ADR #37) y con qué key y crédito. La copia en el storage y el
+#     UPDATE no se cubren aquí.
 
 find_package(GTest REQUIRED)
 
@@ -79,6 +82,7 @@ add_executable(unit_tests
         test_curaduria_usuarios.cpp
         test_cuenta_service.cpp
         test_nombres_publicos.cpp
+        test_promocion_foto.cpp
         ${CMAKE_SOURCE_DIR}/src/models/reino.cpp
         ${CMAKE_SOURCE_DIR}/src/models/especie_estado.cpp
         ${CMAKE_SOURCE_DIR}/src/models/especie.cpp
@@ -102,6 +106,7 @@ add_executable(unit_tests
         ${CMAKE_SOURCE_DIR}/src/services/insignia_service.cpp
         ${CMAKE_SOURCE_DIR}/src/services/auth_usuarios_client.cpp
         ${CMAKE_SOURCE_DIR}/src/services/nombres_publicos_client.cpp
+        ${CMAKE_SOURCE_DIR}/src/models/promocion_foto.cpp
         ${CMAKE_SOURCE_DIR}/src/services/curaduria_usuarios_service.cpp
         ${CMAKE_SOURCE_DIR}/src/services/cuenta_service.cpp
 )

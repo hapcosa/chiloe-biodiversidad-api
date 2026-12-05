@@ -16,6 +16,7 @@
       "DELETE /api/especies/{id}",
       "DELETE /api/v1/especies/{id}",
       "PATCH /api/v1/especies/{id}/fotos",
+      "POST /api/v1/especies/{id}/fotos/desde-encuentro",
       "GET /api/v1/avistamientos",
       "GET /api/v1/avistamientos/{id}",
       "POST /api/v1/avistamientos",

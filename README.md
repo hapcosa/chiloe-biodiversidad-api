@@ -120,6 +120,7 @@ Rutas de catálogo:
 - `GET /api/generos`
 - `POST /api/v1/uploads/presign`
 - `PATCH /api/v1/especies/{id}/fotos`
+- `POST /api/v1/especies/{id}/fotos/desde-encuentro`
 - `GET /api/v1/avistamientos?reino=fungi&grado_identificacion=en_discusion&limit=20&offset=0`
 - `GET /api/v1/avistamientos/{id}`
 - `POST /api/v1/avistamientos`
@@ -181,6 +182,13 @@ El flujo definido para Fase 2 es:
 2. El cliente sube directo a MinIO/S3.
 3. El cliente informa la key a `especies-api`.
 4. La API valida la key antes de guardarla con `PATCH /api/v1/especies/{id}/fotos`.
+
+La foto de un encuentro de la comunidad entra a una ficha por otro camino:
+`POST /api/v1/especies/{id}/fotos/desde-encuentro` con `{"avistamiento_id": N}` (ADR
+#37). La API copia el objeto al bucket del catálogo y guarda su crédito en
+`fotos_creditos`. Solo acepta encuentros aprobados, públicos, identificados como esa
+especie y con licencia CC0, CC BY o CC BY-SA; con las dos últimas, el autor tiene que
+tener perfil público para poder citarlo.
 
 ## Flujo de Trabajo
 

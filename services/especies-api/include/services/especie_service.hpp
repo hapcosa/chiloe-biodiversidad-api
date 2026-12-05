@@ -5,6 +5,8 @@
 #include <vector>
 #include <optional>
 #include <memory>
+#include <stdexcept>
+#include "../models/avistamiento.hpp"
 #include "../models/especie.hpp"
 #include "../repository/especie_filters.hpp"
 #include "../repository/especie_repository.hpp"
@@ -16,6 +18,18 @@ struct FotoKeysUpdate {
     std::optional<std::string> fotoPortadaKey;
     bool updateFotosKeys = false;
     std::vector<std::string> fotosKeys;
+};
+
+// La foto del encuentro no cumple las reglas de promoción (ADR #37): 422.
+class PromocionRechazada : public std::runtime_error {
+public:
+    explicit PromocionRechazada(const std::string& motivo) : std::runtime_error(motivo) {}
+};
+
+// Esa foto ya está en la ficha: 409.
+class FotoYaEnLaFicha : public std::runtime_error {
+public:
+    FotoYaEnLaFicha() : std::runtime_error("la foto de este encuentro ya está en la ficha") {}
 };
 
 class EspecieService {
@@ -47,6 +61,12 @@ public:
     Especie createEspecie(const Especie& especie);
     Especie updateEspecie(const Especie& especie);
     Especie updateFotoKeys(int id, const FotoKeysUpdate& update);
+
+    // Copia la foto de un encuentro al bucket del catálogo y la suma a la
+    // ficha con su crédito (ADR #37). `encuentro` debe traer `autor_nombre`
+    // ya resuelto. Lanza PromocionRechazada, FotoYaEnLaFicha o
+    // std::runtime_error("Especie no encontrada").
+    Especie promoverFotoDeEncuentro(int especieId, const Avistamiento& encuentro);
 
     // Transiciones editoriales. Lanzan std::runtime_error si la especie no
     // existe y std::invalid_argument si ya está en ese estado (la operación

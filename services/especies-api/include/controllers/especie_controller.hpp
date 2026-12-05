@@ -5,6 +5,7 @@
 #include <pistache/http.h>
 #include <pistache/router.h>
 #include <pistache/endpoint.h>
+#include "../services/avistamiento_service.hpp"
 #include "../services/especie_service.hpp"
 #include "../services/moderacion_service.hpp"
 #include "../utils/constants.hpp"
@@ -14,6 +15,8 @@ class EspecieController {
 private:
     std::shared_ptr<EspecieService> service;
     std::shared_ptr<ModeracionService> moderacion;
+    // Para leer el encuentro, con su autor, al promover su foto (ADR #37).
+    std::shared_ptr<AvistamientoService> avistamientos;
     // Método para validar una especie
     void validarEspecie(const Especie& especie);
     // Exige sesión válida; si falta, ya envía el 401 y devuelve std::nullopt
@@ -36,7 +39,8 @@ private:
 
 public:
     EspecieController(std::shared_ptr<EspecieService> svc,
-                      std::shared_ptr<ModeracionService> moderacion);
+                      std::shared_ptr<ModeracionService> moderacion,
+                      std::shared_ptr<AvistamientoService> avistamientos = nullptr);
 
     // Manejadores de peticiones HTTP
     void getAll(const Pistache::Rest::Request& request, Pistache::Http::ResponseWriter response);
@@ -46,6 +50,7 @@ public:
     void create(const Pistache::Rest::Request& request, Pistache::Http::ResponseWriter response);
     void update(const Pistache::Rest::Request& request, Pistache::Http::ResponseWriter response);
     void updateFotos(const Pistache::Rest::Request& request, Pistache::Http::ResponseWriter response);
+    void promoverFotoDeEncuentro(const Pistache::Rest::Request& request, Pistache::Http::ResponseWriter response);
     void remove(const Pistache::Rest::Request& request, Pistache::Http::ResponseWriter response);
     void publicar(const Pistache::Rest::Request& request, Pistache::Http::ResponseWriter response);
     void despublicar(const Pistache::Rest::Request& request, Pistache::Http::ResponseWriter response);
@@ -68,6 +73,8 @@ public:
         Routes::Put(router, "/api/v1/especies/:id", Routes::bind(&EspecieController::update, controller));
         Routes::Patch(router, "/api/especies/:id/fotos", Routes::bind(&EspecieController::updateFotos, controller));
         Routes::Patch(router, "/api/v1/especies/:id/fotos", Routes::bind(&EspecieController::updateFotos, controller));
+        Routes::Post(router, "/api/v1/especies/:id/fotos/desde-encuentro",
+                     Routes::bind(&EspecieController::promoverFotoDeEncuentro, controller));
         Routes::Delete(router, "/api/especies/:id", Routes::bind(&EspecieController::remove, controller));
         Routes::Delete(router, "/api/v1/especies/:id", Routes::bind(&EspecieController::remove, controller));
         Routes::Post(router, "/api/v1/especies/:id/publicar", Routes::bind(&EspecieController::publicar, controller));

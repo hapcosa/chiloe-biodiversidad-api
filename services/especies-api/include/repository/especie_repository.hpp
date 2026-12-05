@@ -31,6 +31,10 @@ public:
                               std::optional<int> publicadoPor) = 0;
 
     virtual bool remove(int id) = 0;
+    // Suma `key` a `fotos_keys` (si no estaba) y su crédito a `fotos_creditos`
+    // en una sola sentencia. Devuelve false si la especie no existe.
+    virtual bool agregarFotoConCredito(int especie_id, const std::string& key,
+                                       const nlohmann::json& credito) = 0;
     virtual bool agregarImagen(int especie_id, const std::string& imagen_url, bool es_principal = false) = 0;
     virtual bool eliminarImagen(int especie_id, const std::string& imagen_url) = 0;
     virtual std::vector<std::string> getImagenes(int especie_id) = 0;

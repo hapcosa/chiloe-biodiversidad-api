@@ -1,4 +1,5 @@
 #include "../../include/services/especie_service.hpp"
+#include "../../include/models/promocion_foto.hpp"
 #include <algorithm>
 #include <stdexcept>
 #include <filesystem>
@@ -180,6 +181,42 @@ Especie EspecieService::updateFotoKeys(int id, const FotoKeysUpdate& update) {
     auto guardada = repository->update(updated);
     resolverImagenesUrls(guardada);
     return guardada;
+}
+
+Especie EspecieService::promoverFotoDeEncuentro(int especieId, const Avistamiento& encuentro) {
+    if (const auto motivo = motivoNoPromovible(encuentro, especieId)) {
+        throw PromocionRechazada(*motivo);
+    }
+    const auto existing = repository->findById(especieId);
+    if (!existing) {
+        throw std::runtime_error("Especie no encontrada");
+    }
+    const std::string key = keyDePromocion(encuentro);
+    for (const auto& actual : existing->getFotosKeys()) {
+        if (actual.is_string() && actual.get<std::string>() == key) {
+            throw FotoYaEnLaFicha();
+        }
+    }
+    if (!storageService) {
+        throw std::runtime_error("storage service no configurado");
+    }
+
+    // Primero el storage y después la BD: si la copia falla no queda una key
+    // sin objeto en la ficha. Si falla la BD queda un objeto huérfano, que el
+    // reintento sobrescribe (la key es determinista).
+    const auto& config = storageService->getConfig();
+    storageService->copyObject(config.avistamientosBucket, encuentro.getFotoKey(),
+                               config.especiesBucket, key);
+    if (!repository->agregarFotoConCredito(especieId, key, creditoDePromocion(encuentro))) {
+        throw std::runtime_error("Especie no encontrada");
+    }
+
+    auto guardada = repository->findById(especieId);
+    if (!guardada) {
+        throw std::runtime_error("Especie no encontrada");
+    }
+    resolverImagenesUrls(*guardada);
+    return *guardada;
 }
 
 Especie EspecieService::publicarEspecie(int id, int publicadoPor) {

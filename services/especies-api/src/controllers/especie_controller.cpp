@@ -45,8 +45,9 @@ std::optional<std::string> queryStr(const Pistache::Http::Uri::Query& q,
 }  // namespace
 
 EspecieController::EspecieController(std::shared_ptr<EspecieService> svc,
-                                     std::shared_ptr<ModeracionService> moderacion)
-    : service(svc), moderacion(moderacion) {}
+                                     std::shared_ptr<ModeracionService> moderacion,
+                                     std::shared_ptr<AvistamientoService> avistamientos)
+    : service(svc), moderacion(moderacion), avistamientos(std::move(avistamientos)) {}
 
 std::optional<RequestIdentity> EspecieController::requireSesion(
     const Pistache::Rest::Request& request,
@@ -401,6 +402,68 @@ void EspecieController::update(const Pistache::Rest::Request& request,
     response.headers().add<Pistache::Http::Header::ContentType>(
         MIME(Application, Json));
     response.send(Pistache::Http::Code::Internal_Server_Error, error.dump());
+  }
+}
+
+namespace {
+
+void responderJson(Pistache::Http::ResponseWriter& response, Pistache::Http::Code codigo,
+                   const json& cuerpo) {
+  response.headers().add<Pistache::Http::Header::ContentType>(MIME(Application, Json));
+  response.send(codigo, cuerpo.dump());
+}
+
+}  // namespace
+
+// POST /api/v1/especies/:id/fotos/desde-encuentro {"avistamiento_id": N}
+// Curaduría suma a la ficha la foto de un encuentro de la comunidad (ADR #37).
+// Mismo permiso que editar las fotos de la ficha.
+void EspecieController::promoverFotoDeEncuentro(const Pistache::Rest::Request& request,
+                                                Pistache::Http::ResponseWriter response) {
+  auto identity = requireSesion(request, response);
+  if (!identity) return;
+
+  try {
+    const int id = request.param(":id").as<int>();
+    const auto especie = service->getEspecieById(id);
+    if (!especie) {
+      responderJson(response, Pistache::Http::Code::Not_Found,
+                    {{"error", "Especie no encontrada"}});
+      return;
+    }
+    if (!requireCuradorDeCategoria(*identity, especie->getCategoriaId(), response)) {
+      return;
+    }
+
+    const auto cuerpo = json::parse(request.body().empty() ? "{}" : request.body());
+    if (!cuerpo.is_object() || !cuerpo.contains("avistamiento_id") ||
+        !cuerpo.at("avistamiento_id").is_number_integer()) {
+      responderJson(response, Pistache::Http::Code::Bad_Request,
+                    {{"error", "'avistamiento_id' es obligatorio y debe ser un entero"}});
+      return;
+    }
+    if (!avistamientos) {
+      throw std::runtime_error("avistamiento service no configurado");
+    }
+    const auto encuentro =
+        avistamientos->getAvistamientoById(cuerpo.at("avistamiento_id").get<int>());
+    if (!encuentro) {
+      responderJson(response, Pistache::Http::Code::Not_Found,
+                    {{"error", "avistamiento no encontrado"}});
+      return;
+    }
+
+    const Especie actualizada = service->promoverFotoDeEncuentro(id, *encuentro);
+    responderJson(response, Pistache::Http::Code::Ok, actualizada.toJson());
+  } catch (const json::parse_error& e) {
+    responderJson(response, Pistache::Http::Code::Bad_Request,
+                  {{"error", "JSON inválido: " + std::string(e.what())}});
+  } catch (const PromocionRechazada& e) {
+    responderJson(response, Pistache::Http::Code::Unprocessable_Entity, {{"error", e.what()}});
+  } catch (const FotoYaEnLaFicha& e) {
+    responderJson(response, Pistache::Http::Code::Conflict, {{"error", e.what()}});
+  } catch (const std::exception& e) {
+    responderJson(response, Pistache::Http::Code::Internal_Server_Error, {{"error", e.what()}});
   }
 }
 

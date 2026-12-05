@@ -728,6 +728,14 @@ td button + button {
   line-height: 1.55;
 }
 
+.celda-foto img {
+  display: block;
+  width: 96px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
 .celda-key {
   max-width: 16rem;
   color: var(--tinta-suave) !important;
