@@ -159,7 +159,7 @@ quila, *Chusquea quila*) y el botón **"Comparte tu receta o tradición"**. Pág
 propia de recetas en el portal y en la app, con filtros *tradicional /
 contemporánea*, especie y comuna.
 
-**Modelo** (migración `0016_recetas.sql`):
+**Modelo** (migración `0017_recetas.sql`; la 0016 quedó para la licencia de fotos de encuentros):
 
 - `recetas`: `titulo`, `tipo` (`tradicional` | `contemporanea`), `historia` (quién
   la enseñó, de qué localidad, en qué época — es el dato de rescate, no un adorno),
@@ -361,7 +361,7 @@ elegir) y `permite_entrenamiento BOOLEAN DEFAULT false`. `fromJson` no las acept
 en `POST`/`PATCH` genérico: solo `.../compartir` y un endpoint
 `.../licencia` del dueño (mismo criterio que el ADR #19).
 
-**PRs**: migración + endpoints · selector de licencia en el flujo de compartir
+**PRs**: migración + endpoints ✅ (ADR #35, migración 0016) · selector de licencia en el flujo de compartir
 (mobile) · crédito visible en feed y fichas (web y mobile) · "promover a catálogo"
 en el panel con validación de licencia.
 

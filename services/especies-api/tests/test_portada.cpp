@@ -52,15 +52,21 @@ TEST(PortadaTest, EncuentroConservaLoQueLaTarjetaNecesita) {
     EXPECT_TRUE(json["especie_id"].is_null());
     EXPECT_TRUE(json["nombre_sugerido"].is_null());
     EXPECT_TRUE(json["autor_nombre"].is_null());
+    EXPECT_TRUE(json["foto_licencia"].is_null());
 }
 
 // El crédito de la foto (ADR #36) tiene que llegar también a la portada, que es
 // donde la app muestra los últimos encuentros.
-TEST(PortadaTest, EncuentroLlevaElNombreDelAutorSiEsPublico) {
+TEST(PortadaTest, EncuentroLlevaElCreditoDeLaFoto) {
     auto avistamiento = encuentroDeEjemplo();
     avistamiento.setAutorNombre(std::string("Ana Pérez"));
+    avistamiento.setFotoLicencia(LicenciaFoto::CcBySa);
 
-    EXPECT_EQ(proyectarEncuentro(avistamiento).toJson()["autor_nombre"], "Ana Pérez");
+    const auto json = proyectarEncuentro(avistamiento).toJson();
+    EXPECT_EQ(json["autor_nombre"], "Ana Pérez");
+    EXPECT_EQ(json["foto_licencia"], "cc-by-sa");
+    // El permiso de entrenar no es parte del crédito: no sale en la portada.
+    EXPECT_FALSE(json.contains("permite_entrenamiento"));
 }
 
 Especie especieDeEjemplo() {

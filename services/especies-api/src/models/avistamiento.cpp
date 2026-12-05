@@ -101,6 +101,57 @@ PrecisionDeclarada precisionDeclaradaFromString(const std::string& value) {
     throw std::invalid_argument("precisión declarada inválida: " + value);
 }
 
+std::string licenciaFotoToString(LicenciaFoto licencia) {
+    switch (licencia) {
+        case LicenciaFoto::CcBy:
+            return "cc-by";
+        case LicenciaFoto::CcBySa:
+            return "cc-by-sa";
+        case LicenciaFoto::CcByNc:
+            return "cc-by-nc";
+        case LicenciaFoto::Cc0:
+            return "cc0";
+        case LicenciaFoto::TodosLosDerechosReservados:
+            return "todos-los-derechos-reservados";
+    }
+    return "todos-los-derechos-reservados";
+}
+
+LicenciaFoto licenciaFotoFromString(const std::string& value) {
+    if (value == "cc-by") return LicenciaFoto::CcBy;
+    if (value == "cc-by-sa") return LicenciaFoto::CcBySa;
+    if (value == "cc-by-nc") return LicenciaFoto::CcByNc;
+    if (value == "cc0") return LicenciaFoto::Cc0;
+    if (value == "todos-los-derechos-reservados") return LicenciaFoto::TodosLosDerechosReservados;
+    throw std::invalid_argument(
+        "foto_licencia inválida: " + value +
+        " (cc-by, cc-by-sa, cc-by-nc, cc0 o todos-los-derechos-reservados)");
+}
+
+LicenciaEncuentro parseLicenciaEncuentro(const nlohmann::json& json, bool licenciaObligatoria) {
+    if (!json.is_object()) {
+        throw std::invalid_argument("el cuerpo debe ser un objeto JSON");
+    }
+
+    LicenciaEncuentro resultado;
+    if (json.contains("foto_licencia") && !json["foto_licencia"].is_null()) {
+        if (!json["foto_licencia"].is_string()) {
+            throw std::invalid_argument("'foto_licencia' debe ser string");
+        }
+        resultado.foto_licencia = licenciaFotoFromString(json["foto_licencia"].get<std::string>());
+    } else if (licenciaObligatoria) {
+        throw std::invalid_argument("'foto_licencia' es obligatoria");
+    }
+
+    if (json.contains("permite_entrenamiento") && !json["permite_entrenamiento"].is_null()) {
+        if (!json["permite_entrenamiento"].is_boolean()) {
+            throw std::invalid_argument("'permite_entrenamiento' debe ser booleano");
+        }
+        resultado.permite_entrenamiento = json["permite_entrenamiento"].get<bool>();
+    }
+    return resultado;
+}
+
 bool Avistamiento::esValido() const {
     if (foto_key.empty() || foto_key.length() > 500) return false;
     if (geo_lat < -90 || geo_lat > 90) return false;
@@ -132,6 +183,13 @@ nlohmann::json Avistamiento::toJson() const {
     writeOpt(json, "creado_por", creado_por);
     json["estado"] = avistamientoEstadoToString(estado);
     json["visibilidad"] = avistamientoVisibilidadToString(visibilidad);
+    // Público: quien ve la foto en el feed tiene que poder citarla bien.
+    if (foto_licencia) {
+        json["foto_licencia"] = licenciaFotoToString(*foto_licencia);
+    } else {
+        json["foto_licencia"] = nullptr;
+    }
+    json["permite_entrenamiento"] = permite_entrenamiento;
     json["grado_identificacion"] = gradoIdentificacionToString(grado_identificacion);
     json["identificaciones_count"] = identificaciones_count;
     writeOpt(json, "moderado_por", moderado_por);
@@ -192,8 +250,9 @@ Avistamiento Avistamiento::fromJson(const nlohmann::json& json) {
         avistamiento.estado = avistamientoEstadoFromString(json["estado"].get<std::string>());
     }
 
-    // `visibilidad` no se lee del cuerpo a propósito: un avistamiento nace
-    // privado y solo PATCH .../compartir lo publica.
+    // `visibilidad`, `foto_licencia` y `permite_entrenamiento` no se leen del
+    // cuerpo a propósito: un avistamiento nace privado y sin licencia, y solo
+    // su autor los cambia por PATCH .../compartir o .../licencia.
 
     return avistamiento;
 }

@@ -64,7 +64,15 @@ public:
     // Publica un encuentro privado. Solo su autor: el id de usuario va en la
     // consulta, no comprobado antes, para que no exista la ventana entre
     // "comprobé que es tuyo" y "lo publiqué". nullopt si no existe o no es suyo.
-    virtual std::optional<Avistamiento> compartir(int id, int usuarioId) = 0;
+    // `licencia` trae lo que el autor eligió al compartir; lo ausente no cambia.
+    virtual std::optional<Avistamiento> compartir(int id, int usuarioId,
+                                                  const LicenciaEncuentro& licencia) = 0;
+
+    // Cambia la licencia de la foto o el permiso de entrenamiento. Solo su
+    // autor, con el mismo criterio que `compartir`. nullopt si no existe o no
+    // es suyo.
+    virtual std::optional<Avistamiento> actualizarLicencia(int id, int usuarioId,
+                                                           const LicenciaEncuentro& licencia) = 0;
 
     // Celdas agregadas para el mapa. Solo entra lo público y aprobado: los
     // encuentros propios se piden por `find` con `creado_por`, sin agregar,
