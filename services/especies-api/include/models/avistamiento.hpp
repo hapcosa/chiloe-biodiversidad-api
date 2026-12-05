@@ -40,6 +40,33 @@ enum class PrecisionDeclarada {
 std::string precisionDeclaradaToString(PrecisionDeclarada precision);
 PrecisionDeclarada precisionDeclaradaFromString(const std::string& value);
 
+// Licencia de la foto de un encuentro (migración 0016). Son las opciones de
+// iNaturalist; los códigos abiertos coinciden con los de `fotos_creditos` del
+// catálogo. Sin licencia elegida (`std::nullopt`) la foto solo puede mostrarse:
+// equivale a "todos los derechos reservados" y nunca entra al catálogo.
+enum class LicenciaFoto {
+    CcBy,
+    CcBySa,
+    CcByNc,
+    Cc0,
+    TodosLosDerechosReservados
+};
+
+std::string licenciaFotoToString(LicenciaFoto licencia);
+LicenciaFoto licenciaFotoFromString(const std::string& value);
+
+// Lo que el autor declara sobre su foto al compartir o después, desde
+// PATCH .../licencia. Campos ausentes = no cambiar.
+struct LicenciaEncuentro {
+    std::optional<LicenciaFoto> foto_licencia;
+    std::optional<bool> permite_entrenamiento;
+};
+
+// `licenciaObligatoria`: PATCH .../licencia existe para elegirla, así que ahí
+// no puede faltar; al compartir es opcional para no romper las apps ya
+// instaladas, que llaman a .../compartir sin cuerpo.
+LicenciaEncuentro parseLicenciaEncuentro(const nlohmann::json& json, bool licenciaObligatoria);
+
 class Avistamiento {
 private:
     int id = 0;
@@ -58,6 +85,10 @@ private:
     // Nace privado (ADR #12): se hace público con PATCH .../compartir, nunca
     // desde el cuerpo de un POST.
     AvistamientoVisibilidad visibilidad = AvistamientoVisibilidad::Privado;
+    // Como `visibilidad`, solo los fija su autor desde .../compartir o
+    // .../licencia, nunca el cuerpo de un POST (ver LicenciaEncuentro).
+    std::optional<LicenciaFoto> foto_licencia;
+    bool permite_entrenamiento = false;
     // Derivado de las identificaciones vigentes; el cliente no lo envía nunca
     // (ver identificacion.hpp).
     GradoIdentificacion grado_identificacion = GradoIdentificacion::SinIdentificar;
@@ -98,6 +129,8 @@ public:
     const std::optional<int>& getCreadoPor() const { return creado_por; }
     AvistamientoEstado getEstado() const { return estado; }
     AvistamientoVisibilidad getVisibilidad() const { return visibilidad; }
+    const std::optional<LicenciaFoto>& getFotoLicencia() const { return foto_licencia; }
+    bool getPermiteEntrenamiento() const { return permite_entrenamiento; }
     GradoIdentificacion getGradoIdentificacion() const { return grado_identificacion; }
     int getIdentificacionesCount() const { return identificaciones_count; }
     bool getEspecieSensible() const { return especie_sensible; }
@@ -123,6 +156,8 @@ public:
     void setCreadoPor(std::optional<int> value) { creado_por = value; }
     void setEstado(AvistamientoEstado value) { estado = value; }
     void setVisibilidad(AvistamientoVisibilidad value) { visibilidad = value; }
+    void setFotoLicencia(std::optional<LicenciaFoto> value) { foto_licencia = value; }
+    void setPermiteEntrenamiento(bool value) { permite_entrenamiento = value; }
     void setGradoIdentificacion(GradoIdentificacion value) { grado_identificacion = value; }
     void setIdentificacionesCount(int value) { identificaciones_count = value; }
     void setEspecieSensible(bool value) { especie_sensible = value; }

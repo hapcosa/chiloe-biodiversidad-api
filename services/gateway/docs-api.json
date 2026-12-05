@@ -20,6 +20,8 @@
       "GET /api/v1/avistamientos/{id}",
       "POST /api/v1/avistamientos",
       "PATCH /api/v1/avistamientos/{id}/moderacion",
+      "PATCH /api/v1/avistamientos/{id}/compartir",
+      "PATCH /api/v1/avistamientos/{id}/licencia",
       "GET /api/v1/avistamientos/{id}/identificaciones",
       "POST /api/v1/avistamientos/{id}/identificaciones",
       "DELETE /api/v1/avistamientos/{id}/identificaciones/{idIdentificacion}",

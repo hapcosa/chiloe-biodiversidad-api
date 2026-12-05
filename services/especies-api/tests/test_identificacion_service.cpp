@@ -29,7 +29,12 @@ public:
         return it->second;
     }
     Avistamiento moderate(int, const ModeracionAvistamiento&) override { return {}; }
-    std::optional<Avistamiento> compartir(int, int) override { return std::nullopt; }
+    std::optional<Avistamiento> compartir(int, int, const LicenciaEncuentro&) override {
+        return std::nullopt;
+    }
+    std::optional<Avistamiento> actualizarLicencia(int, int, const LicenciaEncuentro&) override {
+        return std::nullopt;
+    }
     std::vector<CeldaMapa> mapa(const MapaFilters&) override { return {}; }
 };
 

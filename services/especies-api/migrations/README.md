@@ -20,6 +20,7 @@ services/especies-api/
 │   ├── 0011_avistamientos_indice_espacial.sql # índice del bbox del mapa
 │   ├── 0012_areas_protegidas.sql             # parques y áreas protegidas + seed
 │   ├── 0015_especies_fotos_creditos.sql      # autor y licencia por foto
+│   ├── 0016_avistamientos_licencia_foto.sql  # licencia de la foto de un encuentro
 │   └── README.md              # este archivo
 └── scripts/
     └── migrate.sh             # runner
