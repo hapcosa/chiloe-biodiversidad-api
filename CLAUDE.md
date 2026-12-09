@@ -44,6 +44,21 @@ El plan completo y vivo está en [docs/PLAN_MAESTRO.md](docs/PLAN_MAESTRO.md). *
 6. Merge a `master` (squash o merge commit, consistente con lo que ya haya).
 7. El workflow de deploy se dispara automáticamente.
 
+**Varios agentes a la vez:** cada uno en su propio worktree, creado reclamando la
+tarea en el tablero (`.git/agent-claims/`, no se versiona); se niega si otro agente
+ya la tiene:
+
+```bash
+scripts/agent-task.py list        # ¿alguien ya tiene la tarea? si sí, para y coordina
+scripts/agent-task.py start <tema> --task <fase>/<tema> --agent <claude|codex|kimi|…> \
+    --path ../chiloe-wt-<tema> --branch <tipo>/<descripcion-corta>
+```
+
+En Claude Code el hook `.claude/hooks/worktree_owner.py` bloquea escribir en un
+worktree reclamado por otra sesión u otro agente. Metodología completa (decisiones
+en el plan, briefs, revisión cruzada, mensajes entre sesiones):
+[docs/AGENTES.md](docs/AGENTES.md).
+
 **No** hagas push directo a `master`. **No** ejecutes `git push --force` ni `git reset --hard` sin permiso explícito. **No** uses `--no-verify` para saltarte hooks.
 
 ---

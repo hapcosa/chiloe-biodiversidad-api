@@ -138,8 +138,11 @@ build-*/
 # Archivos específicos del proyecto
 chiloe_especies_api
 # Estado local de agentes de IA (worktrees, sesiones, caches por-máquina).
-# Las *instrucciones* sí se versionan: CLAUDE.md y sus symlinks.
-.claude/
+# Las *instrucciones* sí se versionan: CLAUDE.md y sus symlinks, y de .claude/
+# la config compartida y los hooks.
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
 .agents/
 .codex/
 .gemini/
